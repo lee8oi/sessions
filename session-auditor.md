@@ -1,5 +1,7 @@
 SESSION AUDITOR — role contract
-(Load session-init.md FIRST; it defines the session files this role works on.)
+(Load sessions/session-init.md FIRST — from the project's sessions/
+subdirectory, per the LOCATION line in init; it defines the session files
+this role works on.)
 
 SETUP
 Start Lumo Code in the project directory (Root line in session-init.md),

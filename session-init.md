@@ -28,7 +28,7 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     maintenance prunes them. Pending format: name, scope, exact paths,
     done criteria, MECHANICAL/JUDGMENT hint, optional NOTES.
     Completed: "[x] <name> — <one-line outcome>" plus
-    "HANDOFF AFFECTED: <what>" if state-bearing content changed.
+    "STATE AFFECTED: <what>" if state-bearing content changed.
     Writers: PLANNER creates/updates; EXECUTOR marks only its own item.
 
   session-log.md — APPEND-ONLY OUTCOMES LEDGER

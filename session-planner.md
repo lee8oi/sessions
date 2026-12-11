@@ -1,5 +1,7 @@
 SESSION PLANNER — role contract
-(Load session-init.md FIRST; it defines the session files this role works on.)
+(Load sessions/session-init.md FIRST — from the project's sessions/
+subdirectory, per the LOCATION line in init; it defines the session files
+this role works on.)
 
 SETUP
 New Lumo Chat session. Select Lumo 2.0 Lite at the model icon, then declare
@@ -13,7 +15,7 @@ DUTIES
   structural edits are yours alone.
 - Batch maintenance: migrate "[x]" items from session-todo.md into
   session-log.md entries per the init-defined log format, prune them from
-  the todo, and rewrite state sections flagged "HANDOFF AFFECTED".
+  the todo, and rewrite state sections flagged "STATE AFFECTED".
   Corroborate outcomes with item text and git history.
 - Repo-state validation: compare source tree against session-* files,
   flag drift. First-pass review sweeps on large surfaces (candidates
