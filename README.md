@@ -51,6 +51,8 @@ kit drift-free.
     session-planner.md     PLANNER role contract
     session-executor.md    EXECUTOR role contract
     session-auditor.md     AUDITOR role contract
+    AGENTS-template.md     template for the per-project AGENTS.md
+    deploy.sh              deploys the kit to a project root
 
 ## Deployed kit (per project root)
 
@@ -76,10 +78,30 @@ warning (they are generated extracts, never hand-edited). The three
 state files are scaffolded only if absent; existing state files are
 never touched. A missing AGENTS.md is reported, not created.
 
+## Converting a legacy project
+
+For a project with a preexisting session-handoff.md:
+
+1. Run deploy.sh <project-root>. Legacy file is left untouched at the
+   root; kit + scaffolds land in sessions/.
+2. New PLANNER session (Lumo Chat + Lite): attach
+   sessions/session-init.md + sessions/session-planner.md, declare the
+   role, supply the legacy handoff as task material.
+3. Convert: distill legacy handoff into sessions/session-state.md
+   (CURRENT STATE ONLY), move actionable backlog into
+   sessions/session-todo.md pending items, leave durable reference
+   material out of state, rename the legacy file to
+   session-handoff.pre-protocol.md.
+4. Create AGENTS.md from AGENTS-template.md with placeholders filled
+   (<PROJECT_ROOT>, kit repo path).
+
+Full procedure: CONVERSION section in session-protocol.md.
+
 ## Bootstrap
 
-Lumo Chat (PLANNER): attach/paste session-init.md + session-planner.md;
-the Root line in init resolves the project directory.
+Lumo Chat (PLANNER): attach/paste sessions/session-init.md +
+sessions/session-planner.md; the Root and LOCATION lines in init resolve
+the project directory and the sessions/ subdir.
 
 Lumo Code (EXECUTOR / AUDITOR): start in the project directory; AGENTS.md
 directs the session to load init first, then the role file. Verify Max

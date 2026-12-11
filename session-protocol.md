@@ -33,6 +33,31 @@ role names. In Lumo Chat, paste/attach init + role file; the Root and
 LOCATION lines in init resolve the project directory and the sessions/
 subdir. In Lumo Code, AGENTS.md points Code to init + the right role
 file.
+Kit file for conversion: AGENTS-template.md (this repo) is copied to the
+project root as AGENTS.md, placeholders filled, during CONVERSION.
+
+CONVERSION (legacy project with a preexisting session-handoff.md)
+Order matters: deploy first, then convert in one PLANNER session.
+1. Run deploy.sh <project-root>. Kit lands in sessions/ with scaffolds;
+   the legacy handoff stays untouched at the root.
+2. New PLANNER session (Lumo Chat + Lite): attach sessions/session-init.md
+   + sessions/session-planner.md, declare the role, and supply the legacy
+   handoff as task material.
+3. Conversion task:
+   - Distill the legacy handoff into sessions/session-state.md (rewrite
+     the scaffold): CURRENT STATE ONLY — decisions, design, layout,
+     conventions, gotchas. Nothing historical, no changelogs.
+   - Durable reference material (facts, benchmarks, environment notes)
+     does not go in state; leave it in repo docs or flag it for a
+     separate reference file.
+   - Actionable backlog becomes pending items in sessions/session-todo.md
+     in the FILES-defined format.
+   - Rename the legacy file session-handoff.pre-protocol.md (keep it in
+     the repo; .gitignore pattern exists in the kit repo).
+4. Create AGENTS.md at the project root from the kit's AGENTS-template.md,
+   filling the placeholders. Project is live on the protocol; subsequent
+   sessions bootstrap steady-state (see SESSION BOOTSTRAP).
+Conversion is a normal PLANNER distillation task — no extra mechanism.
 Terminology: the former session-handoff.md is now session-state.md; the
 completed-item flag is "STATE AFFECTED: <what>" (legacy copies may still
 say HANDOFF AFFECTED — treat as equivalent).
