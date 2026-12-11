@@ -60,7 +60,9 @@ SHARED RULES (all roles)
 PROJECT NOTES (optional, per-project additions live below this line)
 
 MASTER
-Canonical protocol: /home/lee8oi/code/sessions/session-protocol.md
-(the kit repo; kit files and deploy.sh live alongside it). Role files
-are generated extracts and are never hand-edited; edit the master, then
-redeploy with the kit repo's deploy.sh.
+Canonical protocol: session-protocol.md in the sessions kit repo (wherever
+this kit was cloned or copied from; all master files and deploy.sh live
+alongside one another). If the kit repo's location is not otherwise
+known to this session, ask the user. Role files are generated extracts
+and are never hand-edited; edit the master, then redeploy with the kit
+repo's deploy.sh.

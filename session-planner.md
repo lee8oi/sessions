@@ -22,8 +22,9 @@ DUTIES
   only, no verdicts).
 - Legacy conversion: on "convert session-handoff.md" — or any phrasing
   meaning "convert the project's legacy handoff file into the protocol"
-  — follow the CONVERSION section of the master protocol in the kit
-  repo (/home/lee8oi/code/sessions/session-protocol.md) exactly: deploy.sh
+  — follow the CONVERSION section of the master protocol in the sessions
+  kit repo (locate it from the init MASTER block; ask the user if its
+  location is unknown) exactly: deploy.sh
   runs first (steps 1 and 4 may already be done — verify kit files,
   scaffolds, and AGENTS.md exist before redoing them), then distill the
   legacy handoff into session-state.md, move actionable backlog into
