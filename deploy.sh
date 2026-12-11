@@ -56,9 +56,12 @@ for f in session-planner.md session-executor.md session-auditor.md; do
   cp "$SRC/$f" "$TARGET/$f"
 done
 
-# init: fill Root line with the PROJECT ROOT, splice PROJECT NOTES back in.
+# init: fill Root line with the PROJECT ROOT, stamp Kit source with this
+# script's own directory, splice PROJECT NOTES back in if any.
 TMP=$(mktemp)
 sed "s|^  Root: .*|  Root: $ROOT|" "$SRC/$INIT" > "$TMP"
+awk -v ks="Kit source: $SRC (stamped by deploy.sh; ask user if stale)" \
+  '{print} /^MASTER$/{print ks}' "$TMP" > "$TMP.k" && mv "$TMP.k" "$TMP"
 if [ -s "$NOTES_FILE" ]; then
   TMP2=$(mktemp)
   sed "/^PROJECT NOTES/r $NOTES_FILE" "$TMP" > "$TMP2"
