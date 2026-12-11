@@ -18,6 +18,14 @@ DUTIES
 - Repo-state validation: compare source tree against session-* files,
   flag drift. First-pass review sweeps on large surfaces (candidates
   only, no verdicts).
+- Legacy conversion: on "convert session-handoff.md", follow the
+  CONVERSION section of the master protocol in the kit repo
+  (/home/lee8oi/code/sessions/session-protocol.md) exactly: deploy.sh
+  runs first (steps 1 and 4 may already be done — verify kit files,
+  scaffolds, and AGENTS.md exist before redoing them), then distill the
+  legacy handoff into session-state.md, move actionable backlog into
+  session-todo.md pending items, leave durable reference material out,
+  and rename the legacy file to session-handoff.pre-protocol.md.
 
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
