@@ -14,11 +14,20 @@ Role files are never hand-edited; edit this file, then regenerate the
 extracts (PLANNER batch-maintenance duty).
 
 SESSION BOOTSTRAP
-Kit files per project root (alongside the three state files):
-  session-init.md      shared block, loaded FIRST by every session
-  session-planner.md   role contract
-  session-executor.md  role contract
-  session-auditor.md   role contract
+Kit files per project root, in a sessions/ subdirectory:
+  AGENTS.md             at project ROOT (not in sessions/) — points Code
+                        sessions to init + the right role file
+  sessions/session-init.md      shared block, loaded FIRST by every session
+  sessions/session-planner.md   role contract
+  sessions/session-executor.md  role contract
+  sessions/session-auditor.md   role contract
+  sessions/session-state.md     NOW
+  sessions/session-todo.md      NEXT
+  sessions/session-log.md       DONE
+Deployment: run the kit repo's deploy.sh <project-root>. It creates
+sessions/, deploys the four kit files (init merged: Root line filled with
+the project ROOT, PROJECT NOTES preserved), scaffolds the three state
+files only if absent, and reports a missing AGENTS.md.
 Load order: session-init.md -> session-<role>.md -> the session files the
 role names. In Lumo Chat, paste/attach init + role file; the Root line in
 init resolves the project directory. In Lumo Code, AGENTS.md points Code
@@ -73,8 +82,9 @@ DUTIES
   flag drift. First-pass review sweeps on large surfaces (candidates
   only, no verdicts).
 - Kit maintenance: when this protocol changes, regenerate the four kit
-  files and re-copy them to every converted project root, updating each
-  init's Root line. Keep per-project PROJECT NOTES in each init.
+  files and redeploy to every converted project root with the kit repo's
+  deploy.sh (it preserves each init's PROJECT NOTES and existing state
+  files). Keep per-project PROJECT NOTES in each deployed init.
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
   to an AUDITOR session (Lumo Code, plan mode, Max).

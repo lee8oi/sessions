@@ -54,14 +54,27 @@ kit drift-free.
 
 ## Deployed kit (per project root)
 
-    AGENTS.md              points Code sessions to init + role file
-    session-init.md        copy with the Root line filled in
-    session-planner.md     verbatim copy
-    session-executor.md    verbatim copy
-    session-auditor.md     verbatim copy
-    session-state.md       NOW (rewritten, never appended)
-    session-todo.md        NEXT (pending first, completed marked [x])
-    session-log.md         DONE (append-only, never read wholesale)
+    AGENTS.md                  points Code sessions to init + role file
+    sessions/                  all session-* files live here
+    ├── session-init.md        copy with the Root line filled in
+    ├── session-planner.md     verbatim copy
+    ├── session-executor.md    verbatim copy
+    ├── session-auditor.md     verbatim copy
+    ├── session-state.md       NOW (rewritten, never appended)
+    ├── session-todo.md        NEXT (pending first, completed marked [x])
+    └── session-log.md         DONE (append-only, never read wholesale)
+
+## Deployment
+
+    ./deploy.sh <project-root>
+
+Creates <project-root>/sessions/ and deploys the four kit files into it.
+session-init.md is merged, not overwritten: the Root line is filled with
+the project ROOT and the target's PROJECT NOTES section is preserved.
+Role files deploy verbatim — drifted copies are overwritten with a
+warning (they are generated extracts, never hand-edited). The three
+state files are scaffolded only if absent; existing state files are
+never touched. A missing AGENTS.md is reported, not created.
 
 ## Bootstrap
 
@@ -79,9 +92,10 @@ crosses roles stops and asks the user.
 
 - Edit session-protocol.md (the master) only. The kit files are generated
   extracts and are never hand-edited.
-- When the master changes, regenerate the four kit files and re-copy them
-  to every converted project root, updating each init's Root line. Keep
-  per-project additions in each init's PROJECT NOTES section.
+- When the master changes, regenerate the four kit files and redeploy to
+  every converted project root with deploy.sh (preserves PROJECT NOTES
+  and existing state files). Keep per-project additions in each
+  deployed init's PROJECT NOTES section.
 - PLANNER batch maintenance migrates [x] items from todo to log and
   rewrites state sections flagged "STATE AFFECTED".
 
