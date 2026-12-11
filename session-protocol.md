@@ -29,9 +29,10 @@ sessions/, deploys the four kit files (init merged: Root line filled with
 the project ROOT, PROJECT NOTES preserved), scaffolds the three state
 files only if absent, and reports a missing AGENTS.md.
 Load order: session-init.md -> session-<role>.md -> the session files the
-role names. In Lumo Chat, paste/attach init + role file; the Root line in
-init resolves the project directory. In Lumo Code, AGENTS.md points Code
-to init + the right role file.
+role names. In Lumo Chat, paste/attach init + role file; the Root and
+LOCATION lines in init resolve the project directory and the sessions/
+subdir. In Lumo Code, AGENTS.md points Code to init + the right role
+file.
 Terminology: the former session-handoff.md is now session-state.md; the
 completed-item flag is "STATE AFFECTED: <what>" (legacy copies may still
 say HANDOFF AFFECTED — treat as equivalent).

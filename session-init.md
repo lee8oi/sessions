@@ -10,6 +10,9 @@ source for the shared block.
 PROJECT ROOT (filled in per project copy; PLANNER sessions in Lumo Chat
 have no working directory and resolve paths from this line only)
   Root: __PROJECT_ROOT__
+LOCATION: all session-* files, including this one, live in the
+sessions/ subdirectory of Root. A bare session-<name>.md reference means
+Root/sessions/<name>.md. AGENTS.md alone sits at Root.
 
 SESSION SYSTEM FILES
 Lifecycle: state = NOW, todo = NEXT, log = DONE.
