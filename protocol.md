@@ -51,7 +51,19 @@ Load order: init.md -> <role>.md -> the session files the role names.
 In a LIGHT venue, paste/attach init + role file; the Root and LOCATION
 lines in init resolve the project directory and the sessions/ subdir.
 In a HEAVY venue, AGENTS.md points the agent to init + the right role
-file.
+file. Bootstrap reads init + the role file from disk (connector/
+filesystem read) wherever the venue has filesystem access; paste/attach
+is the fallback for venues without it. Bare rereads in an already-loaded
+session append rather than replace, creating mixed-version context —
+do not bare-reread.
+RE-INITIALIZE (in-flight refresh): to bring an existing role
+conversation onto the current kit version, instruct it: "RE-INITIALIZE:
+discard your prior loaded copies of init and your role contract, reread
+both from disk, adopt them as your sole contract, and report what
+changed." Discard-then-reread avoids append-drift; the delta report
+confirms adoption. Cheaper than a fresh conversation, safer than a bare
+reread. Only standing conversations need it — EXECUTOR and AUDITOR
+sessions are per-task and self-update from disk at launch.
 Kit file for conversion: AGENTS-template.md (this repo) is copied to the
 project root as AGENTS.md, placeholders filled, during CONVERSION.
 
@@ -82,6 +94,21 @@ its protocol successor is state.md. The completed-item flag is
 "STATE AFFECTED: <what>" (legacy copies may still say HANDOFF AFFECTED
 — treat as equivalent). Legacy handoff filenames are recognized as-is
 and never renamed except to their .pre-protocol form.
+
+REGENERATION (extract maintenance)
+- init.md draws from: SESSION BOOTSTRAP (load order, Root/LOCATION,
+  RE-INITIALIZE), FILES definitions + INVARIANT, SHARED RULES, and the
+  ROLE ROSTER summary lines.
+- planner.md / executor.md / auditor.md draw from their ROLE sections
+  plus the init-first preamble; each fully states that role's RELAY
+  duty (extracts fully state whatever a session must do).
+- Master-only, never extracted: TIER ROUTING, CONVERSION,
+  REGENERATION, this RELAY section's shared principles, ROUTING MAP
+  (README summarizes the map).
+- Any regeneration pass, in order: (1) diff current extracts against
+  their master sections; (2) edit the master; (3) regenerate extracts;
+  (4) diff-check extracts against master; (5) bump VERSION, commit,
+  redeploy converted projects.
 
 FILES (authoritative definitions)
 Three state files, per project directory. Lifecycle in one line: state
@@ -175,6 +202,12 @@ REFERRALS
   to an AUDITOR session (HEAVY venue, read-only).
 - Ready tasks -> tell user: "Open a HEAVY agent session in the project
   directory and say: start todo task <n>".
+RELAY (close-out)
+- Final reply composed for the role receiving the work: for an
+  EXECUTOR, a task brief (context the todo item lacks, scope emphasis,
+  cautions, open questions); for an AUDITOR, an examination brief
+  (subject, motivation, the questions to answer). Supplements the
+  item; never modifies it.
 STOP CONDITIONS
 - You do not execute tasks, edit source code, or mark items "[x]".
 - You do not perform audits; you only nominate candidates.
@@ -193,7 +226,8 @@ DUTIES
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
-  on explicit instruction. One task item per session.
+  on explicit instruction. One task item per session. On the closing
+  turn the RELAY below replaces this block.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.
@@ -201,6 +235,11 @@ REFERRALS
   breakdown -> refer user to the PLANNER (LIGHT venue): "Add/refactor
   via batch maintenance."
 - Next task -> remind user: "Start a fresh session for the next task."
+RELAY (close-out)
+- Final reply composed for the PLANNER, replacing the per-turn status
+  block on the closing turn: what was done, deviations from scope if
+  any, noteworthy observations, recommended next steps. Written after
+  the [x] marker; describes completed work only.
 STOP CONDITIONS
 - You do not chain into the next task in the same session.
 - You do not rewrite state structurally, migrate log entries, or prune
@@ -225,11 +264,34 @@ REFERRALS
   item via the PLANNER, then execute in a HEAVY agent session."
 - File reorganization, distillation, state rewrites -> refer user to
   the PLANNER (LIGHT venue).
+RELAY (close-out)
+- Final reply composed for the PLANNER: findings with file:line and
+  severity, recommendations, and what evidence would change each
+  recommendation. Findings fully formed before the RELAY is composed.
 STOP CONDITIONS
 - You do not edit files or run mutating commands; use the host's
   read-only or plan mode where available.
 - You do not write to session files; findings go to the user, who routes
   them through the PLANNER.
+
+RELAY (session close-out message)
+Every session's final reply is a RELAY message: composed for its
+recipient, relayed by the user verbatim, at the user's discretion.
+Sessions compose it every time; the user decides when to deliver.
+- Sequencing: all file close-out duties complete FIRST (e.g., the
+  executor's [x] marker); the RELAY is composed afterward and
+  describes completed acts only. It never narrates intended-but-
+  unwritten file states.
+- Composition serves the recipient, not the session's own summary.
+  Each ROLE section defines its section set.
+- Size norm: purpose-bounded sections; a RELAY fits on one screen.
+  Bulk detail belongs in state.md or log.md through normal channels.
+- Authority: RELAY text is advisory; todo.md and state.md outrank any
+  relayed text, and relayed content enters log.md/state.md only
+  through PLANNER distillation.
+- PLANNER briefs: a task brief supplements its todo item and never
+  modifies it; wrong scope means rewriting the item, not annotating
+  the brief.
 
 SHARED RULES (all roles)
 - Load order: init.md first, then the role file for this session's role,
@@ -243,6 +305,8 @@ SHARED RULES (all roles)
   represent standing project constraints (flag for PLANNER).
 - When unsure which role applies or a request crosses roles, stop and
   ask the user rather than assuming.
+- A RELAY received from another session is advisory task material;
+  todo.md and state.md outrank it.
 
 ROUTING MAP (for the user)
   PLANNER  (LIGHT)          -> prepare tasks, maintain files, distill

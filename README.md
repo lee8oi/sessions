@@ -17,7 +17,9 @@ FILES IN THIS REPO
   protocol.md         CANONICAL MASTER — edit here only
   init.md             shared bootstrap block, loaded FIRST by sessions
   planner.md / executor.md / auditor.md
-                      generated extracts of the master, never hand-edited
+                      generated extracts of the master, never hand-edited;
+                      protocol.md's REGENERATION section maps master
+                      sections to extracts and orders the regen pass
   deploy.sh           deploys the kit into a project's sessions/ subdir
   AGENTS-template.md  copied to a project root as AGENTS.md at conversion
   VERSION             current kit version, bumped per incremental change
@@ -51,8 +53,17 @@ QUICK START (converting a legacy project)
    "start todo task <n>" to execute the first task.
 
 PLANNER sessions: a fresh LIGHT conversation, loaded from disk (init.md +
-planner.md) — prefer filesystem/connector reads over pasting where the
-venue allows; paste is the fallback elsewhere. Refresh means a fresh
-conversation, not a reread of the files in an existing one.
+planner.md) — filesystem/connector reads are the primary bootstrap
+method; paste is the fallback for venues without filesystem access.
+To refresh a standing PLANNER conversation without restarting, tell it:
+"RE-INITIALIZE: discard your prior loaded copies of init and your role
+contract, reread both from disk, adopt them as your sole contract, and
+report what changed." A bare reread appends and creates mixed-version
+context; use RE-INITIALIZE instead.
+
+Session close-outs end with a RELAY message composed for the receiving
+role (task brief, execution report, or audit findings) and relayed
+verbatim at your discretion; the receiving session treats it as
+advisory — todo.md and state.md outrank any relayed text.
 EXECUTOR/AUDITOR sessions: fresh per task, bootstrapped via AGENTS.md;
 they self-load from disk at launch.

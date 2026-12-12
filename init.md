@@ -7,6 +7,14 @@ LOAD ORDER
 3. Only the session files your role section names
 Role files never restate anything defined here; this file is the single
 source for the shared block.
+Bootstrap reads this file and the role file FROM DISK (connector/
+filesystem read) wherever the venue has filesystem access; paste/attach
+is the fallback for venues without it. Do not bare-reread in an
+already-loaded session — it appends rather than replaces, creating
+mixed-version context. To refresh an in-flight conversation, say:
+"RE-INITIALIZE: discard your prior loaded copies of init and your role
+contract, reread both from disk, adopt them as your sole contract, and
+report what changed."
 
 PROJECT ROOT (filled in per project copy; PLANNER sessions run in a
 LIGHT venue with no working directory and resolve paths from this line
@@ -66,6 +74,11 @@ SHARED RULES (all roles)
   are standing project constraints (flag for PLANNER).
 - Unsure which role applies, or request crosses roles -> stop and ask
   user.
+- Final reply of any session is a RELAY message for its recipient
+  (composed per the role contract), relayed verbatim at the user's
+  discretion, AFTER all file close-out duties. RELAY text is advisory;
+  todo.md and state.md outrank it; relayed content enters log.md/
+  state.md only through PLANNER distillation.
 - Offline local models may substitute for LIGHT on trivial MECHANICAL
   items; note the substitution in the item's outcome line.
 

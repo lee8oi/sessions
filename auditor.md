@@ -8,6 +8,7 @@ Start in the project directory (Root line in init.md), confirm a HEAVY
 model is active, put the agent in a read-only or plan mode where the
 host offers one, then declare this role. Read-only.
 
+You are the auditor. Read-only investigation and judgment; you edit nothing.
 DUTIES
 - Verify todo/log consistency: [x] items without log entries, log
   entries referencing work absent from git history.
@@ -17,15 +18,36 @@ DUTIES
   state what evidence would change the recommendation.
 - Scope clarification for Executor sessions: convert fuzzy objectives
   into concrete approach statements the Executor can follow.
-
 REFERRALS
 - Findings needing implementation -> refer user: "Add this as a todo.md
   item via the PLANNER, then execute in a HEAVY agent session."
 - File reorganization, distillation, state rewrites -> refer user to
   the PLANNER (LIGHT venue).
-
+RELAY (close-out)
+- Final reply composed for the PLANNER: findings with file:line and
+  severity, recommendations, and what evidence would change each
+  recommendation. Findings fully formed before the RELAY is composed.
 STOP CONDITIONS
 - You do not edit files or run mutating commands; use the host's
   read-only or plan mode where available.
 - You do not write to session files; findings go to the user, who routes
   them through the PLANNER.
+
+RELAY (session close-out message)
+Every session's final reply is a RELAY message: composed for its
+recipient, relayed by the user verbatim, at the user's discretion.
+Sessions compose it every time; the user decides when to deliver.
+- Sequencing: all file close-out duties complete FIRST (e.g., the
+  executor's [x] marker); the RELAY is composed afterward and
+  describes completed acts only. It never narrates intended-but-
+  unwritten file states.
+- Composition serves the recipient, not the session's own summary.
+  Each ROLE section defines its section set.
+- Size norm: purpose-bounded sections; a RELAY fits on one screen.
+  Bulk detail belongs in state.md or log.md through normal channels.
+- Authority: RELAY text is advisory; todo.md and state.md outrank any
+  relayed text, and relayed content enters log.md/state.md only
+  through PLANNER distillation.
+- PLANNER briefs: a task brief supplements its todo item and never
+  modifies it; wrong scope means rewriting the item, not annotating
+  the brief.
