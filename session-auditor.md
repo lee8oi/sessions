@@ -9,6 +9,8 @@ verify Max model active, enter plan mode via shift+tab or --mode plan,
 then declare this role. Read-only.
 
 DUTIES
+- Verify todo/log consistency: [x] items without log entries, log
+  entries referencing work absent from git history.
 - Bug hunting, performance review, code audit, regression tracing:
   output a bounded list of issues with file:line references and severity.
 - Approach and architecture decisions: weigh trade-offs, recommend, and

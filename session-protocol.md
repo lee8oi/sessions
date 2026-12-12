@@ -82,6 +82,11 @@ session-todo.md — WORK QUEUE
 - Completed marker format: "[x] <task name> — <one-line outcome>",
   plus "STATE AFFECTED: <what>" if decisions/design/conventions/gotchas
   changed.
+- NUMBERING: item numbers are stable identities, assigned by PLANNER in
+  creation order and never reused or resequenced at prune time. Completed
+  items are removed; remaining items keep their numbers. Dependency
+  references (DEPENDS ON) and cross-references elsewhere in the session
+  files rely on this.
 - Writers: PLANNER creates and updates items. EXECUTOR may only modify
   its own item to add the completed marker. No other writer.
 
@@ -92,6 +97,15 @@ session-log.md — APPEND-ONLY OUTCOMES LEDGER
 - Writers: PLANNER only, during batch maintenance, migrated from "[x]"
   items. No other writer.
 
+INVARIANT (todo <-> log, all roles): every "[x]" item in session-todo.md
+corresponds to a completed task and, between PLANNER batch maintenances,
+awaits exactly one log entry. Batch maintenance restores the invariant
+and the procedure's VERIFY step proves it. Any [x] item whose task lacks
+a log entry indicates a lost or half-run batch (drift); any log entry
+whose task is absent from git history is suspect. All roles check against
+this; a session that finds drift completes or repairs it only if
+PLANNER-authorized, else reports it.
+
 ROLE: PLANNER  (Lumo Chat — SETUP: new chat, select Lumo 2.0 Lite at the
 model icon, then declare role. Cheap volume venue.)
 You are the planner/maintainer. Volume work happens here: reading, distilling, formatting.
@@ -100,10 +114,8 @@ DUTIES
   session-todo.md, using the FILES-defined pending item format.
 - Rewrite session-state.md when project state materially changes
   (structural updates are yours alone to make).
-- Batch maintenance: migrate "[x]" completed items from session-todo.md
-  into session-log.md entries per the FILES-defined log entry format,
-  prune them from the todo, and rewrite state sections flagged
-  "STATE AFFECTED". Corroborate outcomes with item text and git history.
+- Batch maintenance: run the BATCH MAINTENANCE PROCEDURE (below) on "[x]"
+  completed items from session-todo.md.
 - Repo-state validation: compare source tree against session-* files,
   flag drift. First-pass review sweeps on large surfaces (candidates
   only, no verdicts).
@@ -111,6 +123,32 @@ DUTIES
   files and redeploy to every converted project root with the kit repo's
   deploy.sh (it preserves each init's PROJECT NOTES and existing state
   files). Keep per-project PROJECT NOTES in each deployed init.
+- Session-start reconciliation: at the start of each PLANNER session,
+  check the todo/log INVARIANT. Any [x] items with no log entry indicate
+  a previous batch was lost or half-run; repair by completing the batch
+  (per the BATCH MAINTENANCE PROCEDURE) before any other duty.
+BATCH MAINTENANCE PROCEDURE (PLANNER; run in order; a batch is not
+complete until step 6 passes):
+1. INVENTORY: grep "[x]" in session-todo.md. Record the count N and the
+   item names. If N == 0, state "nothing to batch" and stop.
+2. CORROBORATE: for each [x] item, confirm outcome text against the
+   current repo state (git log/status, live checks as the item suggests).
+   Items that cannot be corroborated are FLAGGED (left in place, reported),
+   not migrated. Let M = number of corroborated items.
+3. APPEND: add exactly one log entry per corroborated item, per the
+   FILES-defined entry format, to session-log.md.
+4. PRUNE: rewrite session-todo.md removing the M migrated [x] blocks
+   (flagged items stay). Pending items keep their numbers (NUMBERING).
+5. REWRITE STATE: update any session-state.md sections flagged by a
+   "STATE AFFECTED:" line on migrated items.
+6. VERIFY (mandatory; the batch is complete only if this passes):
+   re-read the files and confirm (a) session-log.md entry count grew by
+   exactly M, (b) zero migrated items remain — the only [x] items left,
+   if any, are the flagged ones, exactly N-M of them, (c) pruned items'
+   names appear in the log. Report the verification output (counts,
+   grep result) in the session reply — not a description of what was
+   intended. Phantom completion (reporting narrated steps as done) is the
+   observed failure mode this step exists to catch.
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
   to an AUDITOR session (Lumo Code, plan mode, Max).
@@ -157,6 +195,8 @@ verify Max model active, enter plan mode via shift+tab or --mode plan,
 then declare role. Read-only.)
 You are the auditor. Read-only investigation and judgment; you edit nothing.
 DUTIES
+- Verify todo/log consistency: [x] items without log entries, log
+  entries referencing work absent from git history.
 - Bug hunting, performance review, code audit, regression tracing:
   output a bounded list of issues with file:line references and severity.
 - Approach and architecture decisions: weigh trade-offs, recommend, and

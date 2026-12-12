@@ -29,12 +29,20 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     done criteria, MECHANICAL/JUDGMENT hint, optional NOTES.
     Completed: "[x] <name> — <one-line outcome>" plus
     "STATE AFFECTED: <what>" if state-bearing content changed.
+    NUMBERING: item numbers are stable identities, assigned by PLANNER in
+    creation order, never reused or resequenced at prune time.
     Writers: PLANNER creates/updates; EXECUTOR marks only its own item.
 
   session-log.md — APPEND-ONLY OUTCOMES LEDGER
     One entry per task: date, task name, outcome, files touched.
     Appended only, never edited; never read wholesale.
     Writers: PLANNER only, batched from "[x]" items.
+
+  INVARIANT (todo <-> log, all roles): every "[x]" item in session-todo.md
+    corresponds to a completed task awaiting exactly one log entry;
+    batch maintenance restores this and its VERIFY step proves it. Any
+    [x] without a log entry = lost/half-run batch (drift); report it —
+    repair only if PLANNER-authorized.
 
   session-planner.md / session-executor.md / session-auditor.md
     Role contracts. Read only the one matching this session's role.
