@@ -1,2 +1,7 @@
 .pre-protocol*
 *.un~
+
+# Dogfood instance state (managed by the kit's own deployed sessions/)
+/AGENTS.md
+/sessions/
+/session-handoff.pre-protocol.md
