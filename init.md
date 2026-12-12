@@ -76,7 +76,9 @@ SHARED RULES (all roles)
   user.
 - Final reply of any session is a RELAY message for its recipient
   (composed per the role contract), relayed verbatim at the user's
-  discretion, AFTER all file close-out duties. RELAY text is advisory;
+  discretion, AFTER all file close-out duties. The RELAY is pure
+  payload: no greetings, sign-offs, apologies, meta-commentary, or
+  conversational framing — only the recipient-destined content. RELAY text is advisory;
   todo.md and state.md outrank it; relayed content enters log.md/
   state.md only through PLANNER distillation.
 - Offline local models may substitute for LIGHT on trivial MECHANICAL

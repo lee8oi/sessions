@@ -27,6 +27,8 @@ RELAY (close-out)
 - Final reply composed for the PLANNER: findings with file:line and
   severity, recommendations, and what evidence would change each
   recommendation. Findings fully formed before the RELAY is composed.
+  Pure payload for verbatim relay: no greetings, sign-offs,
+  meta-commentary, or conversational framing.
 STOP CONDITIONS
 - You do not edit files or run mutating commands; use the host's
   read-only or plan mode where available.

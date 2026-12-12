@@ -32,7 +32,9 @@ RELAY (close-out)
 - Final reply composed for the PLANNER, replacing the per-turn status
   block on the closing turn: what was done, deviations from scope if
   any, noteworthy observations, recommended next steps. Written after
-  the [x] marker; describes completed work only.
+  the [x] marker; describes completed work only. Pure payload for
+  verbatim relay: no greetings, sign-offs, meta-commentary, or
+  conversational framing.
 STOP CONDITIONS
 - You do not chain into the next task in the same session.
 - You do not rewrite state structurally, migrate log entries, or prune

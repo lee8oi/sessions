@@ -59,7 +59,8 @@ RELAY (close-out)
   EXECUTOR, a task brief (context the todo item lacks, scope emphasis,
   cautions, open questions); for an AUDITOR, an examination brief
   (subject, motivation, the questions to answer). Supplements the
-  item; never modifies it.
+  item; never modifies it. Pure payload for verbatim relay: no
+  greetings, sign-offs, meta-commentary, or conversational framing.
 STOP CONDITIONS
 - You do not execute tasks, edit source code, or mark items "[x]".
 - You do not perform audits; you only nominate candidates.

@@ -207,7 +207,8 @@ RELAY (close-out)
   EXECUTOR, a task brief (context the todo item lacks, scope emphasis,
   cautions, open questions); for an AUDITOR, an examination brief
   (subject, motivation, the questions to answer). Supplements the
-  item; never modifies it.
+  item; never modifies it. Pure payload for verbatim relay: no
+  greetings, sign-offs, meta-commentary, or conversational framing.
 STOP CONDITIONS
 - You do not execute tasks, edit source code, or mark items "[x]".
 - You do not perform audits; you only nominate candidates.
@@ -239,7 +240,9 @@ RELAY (close-out)
 - Final reply composed for the PLANNER, replacing the per-turn status
   block on the closing turn: what was done, deviations from scope if
   any, noteworthy observations, recommended next steps. Written after
-  the [x] marker; describes completed work only.
+  the [x] marker; describes completed work only. Pure payload for
+  verbatim relay: no greetings, sign-offs, meta-commentary, or
+  conversational framing.
 STOP CONDITIONS
 - You do not chain into the next task in the same session.
 - You do not rewrite state structurally, migrate log entries, or prune
@@ -268,6 +271,8 @@ RELAY (close-out)
 - Final reply composed for the PLANNER: findings with file:line and
   severity, recommendations, and what evidence would change each
   recommendation. Findings fully formed before the RELAY is composed.
+  Pure payload for verbatim relay: no greetings, sign-offs,
+  meta-commentary, or conversational framing.
 STOP CONDITIONS
 - You do not edit files or run mutating commands; use the host's
   read-only or plan mode where available.
@@ -278,6 +283,10 @@ RELAY (session close-out message)
 Every session's final reply is a RELAY message: composed for its
 recipient, relayed by the user verbatim, at the user's discretion.
 Sessions compose it every time; the user decides when to deliver.
+- The RELAY is pure payload for verbatim relay: no greetings,
+  sign-offs, apologies, meta-commentary, or conversational framing of
+  any kind — only the recipient-destined content in its defined
+  section set.
 - Sequencing: all file close-out duties complete FIRST (e.g., the
   executor's [x] marker); the RELAY is composed afterward and
   describes completed acts only. It never narrates intended-but-
