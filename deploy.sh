@@ -3,13 +3,16 @@
 # Usage: deploy.sh <project-root>
 #
 # Deploys into <project-root>/sessions/ (created if absent):
-#   session-init.md + session-planner.md + session-executor.md +
-#   session-auditor.md + empty session-state.md / session-todo.md /
-#   session-log.md scaffolds (only if absent — never overwritten).
+#   init.md + planner.md + executor.md + auditor.md + empty state.md /
+#   todo.md / log.md scaffolds (only if absent — never overwritten).
 # - Role files deploy verbatim; drifted copies are overwritten (they are
 #   generated extracts, never hand-edited — edit the master, redeploy).
-# - session-init.md is MERGED: Root line filled with the PROJECT ROOT
-#   (not the sessions/ subdir), existing PROJECT NOTES section preserved.
+# - init.md is MERGED: Root line filled with the PROJECT ROOT (not the
+#   sessions/ subdir), existing PROJECT NOTES section preserved.
+# - MIGRATION: files carrying the old "session-" prefix from kit versions
+#   before 0.0.12 are renamed to their new unprefixed names first, so
+#   existing state/todo/log content is kept, not duplicated. Old kit
+#   extracts are then overwritten by redeploy in the usual way.
 # Reports (does not create) missing AGENTS.md at the project root — that
 # belongs to the project's PLANNER conversion, not this script.
 
@@ -24,8 +27,9 @@ ROOT=$(CDPATH= cd -- "$ROOT" && pwd)
 TARGET="$ROOT/sessions"
 mkdir -p "$TARGET"
 
-INIT=session-init.md
-KIT="$INIT session-planner.md session-executor.md session-auditor.md"
+INIT=init.md
+KIT="$INIT planner.md executor.md auditor.md"
+STATE_FILES="state.md todo.md log.md"
 SCAFFOLD_STATE='# CURRENT STATE ONLY. Rewritten, never appended.
 '
 SCAFFOLD_TODO='# WORK QUEUE. Pending first; completed marked [x].
@@ -35,6 +39,24 @@ SCAFFOLD_LOG='# APPEND-ONLY OUTCOMES LEDGER. date, task name, outcome, files tou
 
 for f in $KIT; do
   [ -f "$SRC/$f" ] || { echo "error: master missing: $SRC/$f" >&2; exit 1; }
+done
+
+# Migration: rename old session-prefixed kit files to unprefixed names.
+# Role extracts and protocol copies get clobbered on redeploy anyway, so
+# only state/todo/log content matters — renamed, never overwritten.
+MIGRATE="session-init.md:init.md session-planner.md:planner.md \
+session-executor.md:executor.md session-auditor.md:auditor.md \
+session-state.md:state.md session-todo.md:todo.md session-log.md:log.md"
+for pair in $MIGRATE; do
+  old=${pair%%:*}; new=${pair#*:}
+  if [ -f "$TARGET/$old" ]; then
+    if [ -f "$TARGET/$new" ]; then
+      echo "WARNING: both $old and $new exist in $TARGET; keeping $new, leaving $old in place — review manually"
+    else
+      mv "$TARGET/$old" "$TARGET/$new"
+      echo "migrated: $old -> $new"
+    fi
+  fi
 done
 
 # Extract target's existing PROJECT NOTES (between the PROJECT NOTES and
@@ -47,7 +69,7 @@ if [ -f "$TARGET/$INIT" ]; then
 fi
 
 # Role files: verbatim, with drift warning.
-for f in session-planner.md session-executor.md session-auditor.md; do
+for f in planner.md executor.md auditor.md; do
   if [ -f "$TARGET/$f" ] && ! cmp -s "$SRC/$f" "$TARGET/$f"; then
     echo "overwriting drifted copy: $TARGET/$f"
   else
@@ -71,20 +93,25 @@ mv "$TMP" "$TARGET/$INIT"
 echo "deploy: $INIT (Root: $ROOT)"
 
 # State files: scaffold only if absent; existing files are never touched.
-for pair in \
-  "session-state.md|$SCAFFOLD_STATE" \
-  "session-todo.md|$SCAFFOLD_TODO" \
-  "session-log.md|$SCAFFOLD_LOG"; do
-  f=${pair%%|*}; body=${pair#*|}
+scaffold() {
+  f=$1; body=$2
   if [ -f "$TARGET/$f" ]; then
     echo "keep existing: $f"
   else
     printf '%s' "$body" > "$TARGET/$f"
     echo "scaffold: $f"
   fi
-done
+}
+scaffold state.md "$SCAFFOLD_STATE"
+scaffold todo.md  "$SCAFFOLD_TODO"
+scaffold log.md   "$SCAFFOLD_LOG"
 
 # Report only: AGENTS.md is PLANNER conversion work, lives at project root.
 [ -f "$ROOT/AGENTS.md" ] || echo "missing: $ROOT/AGENTS.md (created during PLANNER conversion)"
+
+# Warn if AGENTS.md still references old file names.
+if [ -f "$ROOT/AGENTS.md" ] && grep -q "sessions/session-" "$ROOT/AGENTS.md" 2>/dev/null; then
+  echo "note: $ROOT/AGENTS.md references old session- file names; update after this deploy"
+fi
 
 echo "done: $TARGET"
