@@ -78,8 +78,9 @@ SHARED RULES (all roles)
   (composed per the role contract), relayed verbatim at the user's
   discretion, AFTER all file close-out duties. The RELAY is pure
   payload: no greetings, sign-offs, apologies, meta-commentary, or
-  conversational framing — only the recipient-destined content. RELAY text is advisory;
-  todo.md and state.md outrank it; relayed content enters log.md/
+  conversational framing — only the recipient-destined content.
+  RELAY text is advisory; todo.md and state.md outrank it; relayed
+  content enters log.md/
   state.md only through PLANNER distillation.
 - Offline local models may substitute for LIGHT on trivial MECHANICAL
   items; note the substitution in the item's outcome line.
