@@ -6,7 +6,7 @@ access) — never to specific AI products, so any host can supply them.
 
 ROLES AND TIERS
   PLANNER   LIGHT               prepare tasks, maintain files, distill
-  EXECUTOR  HEAVY              one task per session, minimal close-out
+  EXECUTOR  HEAVY              one task at a time, minimal close-out
   AUDITOR   HEAVY, read-only   judge correctness, decide approaches
 
 Routing heuristic: judgment about correctness/approach goes to a HEAVY

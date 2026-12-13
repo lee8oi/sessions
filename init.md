@@ -59,7 +59,7 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
 
 ROLE ROSTER
   PLANNER  (LIGHT venue)            — prepares tasks, maintains files, distills
-  EXECUTOR  (HEAVY venue)           — one task per session, minimal close-out
+  EXECUTOR  (HEAVY venue)           — one task at a time, minimal close-out
   AUDITOR  (HEAVY venue, read-only) — judges correctness, decides approaches
 Tier definitions live in the master protocol (see MASTER below).
 

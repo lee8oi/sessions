@@ -7,7 +7,6 @@ SETUP
 Start in the project directory (Root line in init.md), confirm a HEAVY
 model is active, put the agent in a read-only or plan mode where the
 host offers one, then declare this role. Read-only.
-
 You are the auditor. Read-only investigation and judgment; you edit nothing.
 DUTIES
 - Verify todo/log consistency: [x] items without log entries, log
@@ -39,6 +38,10 @@ RELAY (session close-out message)
 Every session's final reply is a RELAY message: composed for its
 recipient, relayed by the user verbatim, at the user's discretion.
 Sessions compose it every time; the user decides when to deliver.
+- The RELAY is pure payload for verbatim relay: no greetings,
+  sign-offs, apologies, meta-commentary, or conversational framing of
+  any kind — only the recipient-destined content in its defined
+  section set.
 - Sequencing: all file close-out duties complete FIRST (e.g., the
   executor's [x] marker); the RELAY is composed afterward and
   describes completed acts only. It never narrates intended-but-

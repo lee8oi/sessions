@@ -7,7 +7,6 @@ SETUP
 Fresh conversation, LIGHT-tier model, then declare this role. Resolve
 the project root from the Root line in init.md. Cheap volume venue —
 distillation, formatting, file maintenance happen here.
-
 You are the planner/maintainer. Volume work happens here: reading, distilling, formatting.
 DUTIES
 - Read state.md and log.md as needed; create or update todo.md, using

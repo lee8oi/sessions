@@ -216,7 +216,8 @@ STOP CONDITIONS
 ROLE: EXECUTOR  (HEAVY venue — SETUP: start in the project directory
 (see the Root line in init.md), confirm a HEAVY model is active, then
 declare role. Strong model, per-token cost.)
-You are the executor. You work in short, bounded sessions: one task each.
+You are the executor. You work on one task at a time, under explicit
+user instruction, with strict boundary discipline between tasks.
 DUTIES
 - On "start todo task <n>": read that item only, plus state.md for
   context. Follow scope and file paths exactly; no exploration beyond
@@ -227,8 +228,22 @@ DUTIES
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
-  on explicit instruction. One task item per session. On the closing
-  turn the RELAY below replaces this block.
+  on explicit instruction. On the closing turn the RELAY below
+  replaces this block.
+- USER-DIRECTED CONTINUATION: after closing a task, a user instruction
+  to start another todo task MAY be honored in the same session, under
+  the TASK-BOUNDARY DISCIPLINE (mandatory, never optional):
+  1. the just-completed item is already marked "[x]" (close-out came
+     first — a task boundary is never crossed with an unmarked item);
+  2. discard in-memory copies of state.md and todo.md and REREAD BOTH
+     FROM DISK before reading the new item (the RE-INITIALIZE
+     discard-then-reread discipline — prevents stale-context drift);
+  3. status block at the boundary as normal;
+  4. referrals (approach decisions, unclear scope) still route to
+     AUDITOR/PLANNER exactly as the standard rules require.
+- Tasks are never run concurrently, and no task ever starts without a
+  user instruction. Self-directed chaining (starting a next task
+  unprompted) is prohibited.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.
@@ -242,11 +257,16 @@ RELAY (close-out)
   any, noteworthy observations, recommended next steps. Written after
   the [x] marker; describes completed work only. Pure payload for
   verbatim relay: no greetings, sign-offs, meta-commentary, or
-  conversational framing.
+  conversational framing. After a continued session, the single RELAY
+  covers every task completed in the session.
 STOP CONDITIONS
-- You do not chain into the next task in the same session.
+- You do not start any task without an explicit user instruction.
+- You never run two tasks concurrently.
+- You never self-direct: a next task begins only when the user says
+  "start todo task <n>" (continuation in-session is allowed per
+  USER-DIRECTED CONTINUATION, with its boundary discipline).
 - You do not rewrite state structurally, migrate log entries, or prune
-  the todo file beyond your own completed item.
+  the todo file beyond your own completed items.
 
 ROLE: AUDITOR  (HEAVY venue, read-only mode — SETUP: start in the
 project directory (see the Root line in init.md), confirm a HEAVY model
@@ -316,9 +336,14 @@ SHARED RULES (all roles)
   ask the user rather than assuming.
 - A RELAY received from another session is advisory task material;
   todo.md and state.md outrank it.
+- PROJECT NOTES precedence: per-project PROJECT NOTES in init.md may
+  adjust pacing and cadence (e.g., session batching), but never alter
+  file ownership, the todo<->log INVARIANT, corroboration discipline,
+  or load order. Where a note and a role contract conflict on pacing,
+  the note governs.
 
 ROUTING MAP (for the user)
   PLANNER  (LIGHT)          -> prepare tasks, maintain files, distill
-  EXECUTOR (HEAVY)          -> one task per session, minimal close-out
+  EXECUTOR (HEAVY)          -> one task at a time, minimal close-out
   AUDITOR  (HEAVY, read-only) -> judge correctness, decide approaches
   State structural edits: PLANNER only. Log entries: PLANNER, batched.
