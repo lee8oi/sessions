@@ -82,6 +82,11 @@ SHARED RULES (all roles)
   RELAY text is advisory; todo.md and state.md outrank it; relayed
   content enters log.md/
   state.md only through PLANNER distillation.
+- PROJECT NOTES precedence: per-project PROJECT NOTES in this file may
+  adjust pacing and cadence (e.g., session batching), but never alter
+  file ownership, the todo<->log INVARIANT, corroboration discipline,
+  or load order. Where a note and a role contract conflict on pacing,
+  the note governs.
 - Offline local models may substitute for LIGHT on trivial MECHANICAL
   items; note the substitution in the item's outcome line.
 
