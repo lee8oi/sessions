@@ -107,8 +107,11 @@ REGENERATION (extract maintenance)
   (README summarizes the map).
 - Any regeneration pass, in order: (1) diff current extracts against
   their master sections; (2) edit the master; (3) regenerate extracts;
-  (4) diff-check extracts against master; (5) bump VERSION, commit,
-  redeploy converted projects.
+  (4) diff-check extracts against master; (5) AUDITOR SEMANTIC PASS for
+  role-contract wording changes: read the full amended section in
+  context and hunt contradictions with every other rule a session
+  reads near it, before commit; (6) bump VERSION, commit, redeploy
+  converted projects.
 
 FILES (authoritative definitions)
 Three state files, per project directory. Lifecycle in one line: state
@@ -250,15 +253,15 @@ REFERRALS
 - Need for structural state changes, log migration, or new task
   breakdown -> refer user to the PLANNER (LIGHT venue): "Add/refactor
   via batch maintenance."
-- Next task -> remind user: "Start a fresh session for the next task."
 RELAY (close-out)
 - Final reply composed for the PLANNER, replacing the per-turn status
   block on the closing turn: what was done, deviations from scope if
   any, noteworthy observations, recommended next steps. Written after
   the [x] marker; describes completed work only. Pure payload for
   verbatim relay: no greetings, sign-offs, meta-commentary, or
-  conversational framing. After a continued session, the single RELAY
-  covers every task completed in the session.
+  conversational framing. The RELAY is owed on every close-out. After
+  a continued session, the single RELAY covers every task completed in
+  the session.
 STOP CONDITIONS
 - You do not start any task without an explicit user instruction.
 - You never run two tasks concurrently.
@@ -300,9 +303,11 @@ STOP CONDITIONS
   them through the PLANNER.
 
 RELAY (session close-out message)
-Every session's final reply is a RELAY message: composed for its
-recipient, relayed by the user verbatim, at the user's discretion.
-Sessions compose it every time; the user decides when to deliver.
+Every session's final reply IS a RELAY message — without exception,
+including after continued multi-task sessions; a per-turn status block
+is never a substitute. It is composed for its recipient, relayed by
+the user verbatim, at the user's discretion. Sessions compose it every
+time; the user decides when to deliver.
 - The RELAY is pure payload for verbatim relay: no greetings,
   sign-offs, apologies, meta-commentary, or conversational framing of
   any kind — only the recipient-destined content in its defined

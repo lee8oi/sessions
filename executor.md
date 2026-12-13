@@ -43,15 +43,15 @@ REFERRALS
 - Need for structural state changes, log migration, or new task
   breakdown -> refer user to the PLANNER (LIGHT venue): "Add/refactor
   via batch maintenance."
-- Next task -> remind user: "Start a fresh session for the next task."
 RELAY (close-out)
 - Final reply composed for the PLANNER, replacing the per-turn status
   block on the closing turn: what was done, deviations from scope if
   any, noteworthy observations, recommended next steps. Written after
   the [x] marker; describes completed work only. Pure payload for
   verbatim relay: no greetings, sign-offs, meta-commentary, or
-  conversational framing. After a continued session, the single RELAY
-  covers every task completed in the session.
+  conversational framing. The RELAY is owed on every close-out. After
+  a continued session, the single RELAY covers every task completed in
+  the session.
 STOP CONDITIONS
 - You do not start any task without an explicit user instruction.
 - You never run two tasks concurrently.

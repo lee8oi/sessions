@@ -35,9 +35,11 @@ STOP CONDITIONS
   them through the PLANNER.
 
 RELAY (session close-out message)
-Every session's final reply is a RELAY message: composed for its
-recipient, relayed by the user verbatim, at the user's discretion.
-Sessions compose it every time; the user decides when to deliver.
+Every session's final reply IS a RELAY message — without exception,
+including after continued multi-task sessions; a per-turn status block
+is never a substitute. It is composed for its recipient, relayed by
+the user verbatim, at the user's discretion. Sessions compose it every
+time; the user decides when to deliver.
 - The RELAY is pure payload for verbatim relay: no greetings,
   sign-offs, apologies, meta-commentary, or conversational framing of
   any kind — only the recipient-destined content in its defined
