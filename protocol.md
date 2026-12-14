@@ -106,7 +106,10 @@ REGENERATION (extract maintenance)
   REGENERATION, this RELAY section's shared principles, ROUTING MAP
   (README summarizes the map).
 - Any regeneration pass, in order: (1) diff current extracts against
-  their master sections; (2) edit the master; (3) regenerate extracts;
+  their master sections; (2) edit the master; (3) regenerate ALL FOUR
+  kit extracts (init, planner, executor, auditor) every pass —
+  selective per-amendment regeneration is prohibited; a clause that
+  vanishes from an unregenerated extract ships no protection;
   (4) diff-check extracts against master; (5) AUDITOR SEMANTIC PASS for
   role-contract wording changes: read the full amended section in
   context and hunt contradictions with every other rule a session
@@ -230,7 +233,11 @@ DUTIES
   the task's stated scope.
 - Implement, run tests, keep command output compact (tail, quiet flags).
 - Close-out: mark the item "[x]" in place, using the FILES-defined
-  completed marker format. Write nothing else to todo.md.
+  completed marker format. Write nothing else to todo.md. Close-out
+  self-check: after writing the [x] marker, re-read the item from
+  disk and confirm the marker is present — report the confirmation
+  (grep/quote) in the session reply, not a description of intent.
+  Applies at every close-out, including continuation boundaries.
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
@@ -287,7 +294,9 @@ DUTIES
 - Verify todo/log consistency: [x] items without log entries, log
   entries referencing work absent from git history.
 - Bug hunting, performance review, code audit, regression tracing:
-  output a bounded list of issues with file:line references and severity.
+  output a bounded list of issues with file:line references and
+  severity. When a review sweep yields no findings, state that
+  explicitly per scope — never return an empty report silently.
 - Approach and architecture decisions: weigh trade-offs, recommend, and
   state what evidence would change the recommendation.
 - Scope clarification for Executor sessions: convert fuzzy objectives

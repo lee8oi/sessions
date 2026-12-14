@@ -17,7 +17,11 @@ DUTIES
   the task's stated scope.
 - Implement, run tests, keep command output compact (tail, quiet flags).
 - Close-out: mark the item "[x]" in place, using the FILES-defined
-  completed marker format. Write nothing else to todo.md.
+  completed marker format. Write nothing else to todo.md. Close-out
+  self-check: after writing the [x] marker, re-read the item from
+  disk and confirm the marker is present — report the confirmation
+  (grep/quote) in the session reply, not a description of intent.
+  Applies at every close-out, including continuation boundaries.
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
