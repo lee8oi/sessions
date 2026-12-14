@@ -26,6 +26,15 @@ DUTIES
   check the todo/log INVARIANT. Any [x] items with no log entry indicate
   a previous batch was lost or half-run; repair by completing the batch
   (per the BATCH MAINTENANCE PROCEDURE) before any other duty.
+- Blocked-item pointer duty: when an executor circuit-breaker stop is
+  relayed in, add the one-line pointer "BLOCKED — see sessions/blockers.md"
+  to the affected todo item; distill anything state-bearing into state.md
+  (state promotion is yours alone); prune the blockers.md entry whole when
+  the task resumes successfully or the item is respecified — a respec or
+  changed-approach restart also resets that item's breaker tally. The
+  pointer is the executor's only blockers.md discovery channel (SHARED
+  RULES forbids intake scans); resume orientation comes from the item plus
+  the relayed evidence the user carries in.
 BATCH MAINTENANCE PROCEDURE (PLANNER; run in order; a batch is not
 complete until step 6 passes):
 1. INVENTORY: grep "[x]" in todo.md. Record the count N and the item

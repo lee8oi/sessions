@@ -57,6 +57,13 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     Appended only, never edited; never read wholesale.
     Writers: PLANNER only, batched from "[x]" items.
 
+  blockers.md — MID-TASK BLOCKER EVIDENCE
+    Created on demand by the executor's circuit breaker (no scaffolding).
+    One entry per blocked todo item, keyed by item number; distinct
+    blocked items coexist. Writers: EXECUTOR writes/overwrites own
+    entries whole; PLANNER prunes resolved entries whole, never editing
+    executor text; AUDITOR read-only.
+
   INVARIANT (todo <-> log, all roles): every "[x]" item in todo.md
     corresponds to a completed task awaiting exactly one log entry;
     batch maintenance restores this and its VERIFY step proves it. Any
@@ -79,8 +86,10 @@ SHARED RULES (all roles)
   material lives in the log or the repo itself.
 - New work must be in todo.md (written by PLANNER) before any EXECUTOR
   session starts on it.
-- Blockers go in NOTES on the affected item, and into state.md if they
-  are standing project constraints (flag for PLANNER).
+- Blocked mid-task: the executor stops under its circuit breaker and
+  records raw evidence in blockers.md; todo carries only the PLANNER's
+  one-line pointer ("BLOCKED — see sessions/blockers.md"); promoting
+  standing constraints to state.md is also the PLANNER's.
 - Unsure which role applies, or request crosses roles -> stop and ask
   user.
 - Final reply of any session is a RELAY message for its recipient

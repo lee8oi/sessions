@@ -183,6 +183,22 @@ log.md — APPEND-ONLY OUTCOMES LEDGER
 - Writers: PLANNER only, during batch maintenance, migrated from "[x]"
   items. No other writer.
 
+blockers.md — MID-TASK BLOCKER EVIDENCE, per project sessions/ directory
+- Created on demand by the EXECUTOR's circuit breaker; no scaffolding.
+- One entry per blocked todo item, keyed by item number; distinct
+  blocked items coexist. When writing, the executor replaces that
+  item's whole entry and leaves other items' entries untouched — the
+  file tracks the immediately-referred blocker per item.
+- Contents: raw evidence captured at trigger time (exact error output,
+  relevant file tail, one dump of actual traffic or state), plus
+  ruled-out theories and a close-out RELAY reference.
+- Growth: entries are overwritten per item, never appended to. The
+  PLANNER prunes a resolved entry whole (when the task resumes
+  successfully or the item is respecified) and never edits executor
+  text within an entry.
+- Writers: EXECUTOR writes/overwrites own entries; PLANNER prunes whole
+  entries; AUDITOR read-only.
+
 INVARIANT (todo <-> log, all roles): every "[x]" item in todo.md
 corresponds to a completed task and, between PLANNER batch maintenances,
 awaits exactly one log entry. Batch maintenance restores the invariant
@@ -213,6 +229,15 @@ DUTIES
   check the todo/log INVARIANT. Any [x] items with no log entry indicate
   a previous batch was lost or half-run; repair by completing the batch
   (per the BATCH MAINTENANCE PROCEDURE) before any other duty.
+- Blocked-item pointer duty: when an executor circuit-breaker stop is
+  relayed in, add the one-line pointer "BLOCKED — see sessions/blockers.md"
+  to the affected todo item; distill anything state-bearing into state.md
+  (state promotion is yours alone); prune the blockers.md entry whole when
+  the task resumes successfully or the item is respecified — a respec or
+  changed-approach restart also resets that item's breaker tally. The
+  pointer is the executor's only blockers.md discovery channel (SHARED
+  RULES forbids intake scans); resume orientation comes from the item plus
+  the relayed evidence the user carries in.
 BATCH MAINTENANCE PROCEDURE (PLANNER; run in order; a batch is not
 complete until step 6 passes):
 1. INVENTORY: grep "[x]" in todo.md. Record the count N and the item
@@ -304,6 +329,27 @@ SESSION RESUME (degraded mid-task recovery)
   from disk before continuing, reconciles any half-applied work
   against the repo, and never writes a close-out marker over unreconciled
   partial work.
+CIRCUIT BREAKER (mandatory)
+- Trigger: the same test/build/gate target fails twice consecutively
+  (the target may evolve its error message; consecutive failures of
+  the same target count), OR a third distinct causal theory arises for
+  one failure.
+- Tally is per todo item: a PLANNER-directed restart (respec or changed
+  approach) resets the tally; "try again" alone does not — resume from
+  the recorded evidence. The breaker may trip again after a reset; a
+  recycled blocker goes back to the PLANNER, not into another solo
+  debug loop.
+- On trigger: STOP patching. Capture raw evidence once — exact error
+  output, relevant file tail, one dump of actual traffic or state —
+  diagnosing from observation, not memory. Write or overwrite this
+  item's entry in sessions/blockers.md (created on demand), then END
+  THE TURN as a close-out: the RELAY fires and carries the evidence,
+  the ruled-out list, and the recommendation — AUDITOR for
+  approach/scope questions, PLANNER for spec ambiguity. The item stays
+  pending (no [x] marker); discovery of the block is the PLANNER's
+  pointer duty, and you do not scan blockers.md at task intake.
+- A fix requiring edits outside the item's stated paths = the same
+  stop; never expand scope.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.
@@ -398,8 +444,15 @@ SHARED RULES (all roles)
   cheaply; anything bulky lives in the log or the repo itself.
 - New work must be written into todo.md (by the PLANNER) before any
   EXECUTOR session begins on it.
-- Blockers go in NOTES on the affected item, and into state.md if they
-  represent standing project constraints (flag for PLANNER).
+- If a todo item is blocked mid-task, raw blocker evidence lives in
+  sessions/blockers.md (created on demand), keyed by item number — never
+  in todo NOTES. todo.md carries only the PLANNER's one-line pointer
+  ("BLOCKED — see sessions/blockers.md") after the next PLANNER session;
+  promoting standing constraints to state.md is also the PLANNER's.
+  Discovering a pre-existing blocker is the PLANNER's pointer duty:
+  executors do not scan blockers.md at task intake. Tallies are per
+  item; a PLANNER-directed restart (respec or changed approach) resets
+  a breaker tally.
 - When unsure which role applies or a request crosses roles, stop and
   ask the user rather than assuming.
 - A RELAY received from another session is advisory task material;

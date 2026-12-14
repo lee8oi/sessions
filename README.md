@@ -34,6 +34,9 @@ DEPLOYED PER PROJECT (in sessions/ at the project root)
   state.md   NOW — current project state, rewritten never appended
   todo.md    NEXT — work queue, pending first, completed marked [x]
   log.md     DONE — append-only outcomes ledger
+  blockers.md  blocker evidence per blocked todo item, created on demand
+               by the executor's circuit breaker; PLANNER adds the todo
+               pointer and prunes resolved entries
 
 New feature ideas route AUDITOR first (approach decision), then PLANNER
 (draft todo item), then EXECUTOR.

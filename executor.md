@@ -56,6 +56,27 @@ SESSION RESUME (degraded mid-task recovery)
   from disk before continuing, reconciles any half-applied work
   against the repo, and never writes a close-out marker over unreconciled
   partial work.
+CIRCUIT BREAKER (mandatory)
+- Trigger: the same test/build/gate target fails twice consecutively
+  (the target may evolve its error message; consecutive failures of
+  the same target count), OR a third distinct causal theory arises for
+  one failure.
+- Tally is per todo item: a PLANNER-directed restart (respec or changed
+  approach) resets the tally; "try again" alone does not — resume from
+  the recorded evidence. The breaker may trip again after a reset; a
+  recycled blocker goes back to the PLANNER, not into another solo
+  debug loop.
+- On trigger: STOP patching. Capture raw evidence once — exact error
+  output, relevant file tail, one dump of actual traffic or state —
+  diagnosing from observation, not memory. Write or overwrite this
+  item's entry in sessions/blockers.md (created on demand), then END
+  THE TURN as a close-out: the RELAY fires and carries the evidence,
+  the ruled-out list, and the recommendation — AUDITOR for
+  approach/scope questions, PLANNER for spec ambiguity. The item stays
+  pending (no [x] marker); discovery of the block is the PLANNER's
+  pointer duty, and you do not scan blockers.md at task intake.
+- A fix requiring edits outside the item's stated paths = the same
+  stop; never expand scope.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.
