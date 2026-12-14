@@ -44,10 +44,13 @@ complete until step 6 passes):
    re-read the files and confirm (a) log.md entry count grew by exactly
    M, (b) zero migrated items remain — the only [x] items left, if any,
    are the flagged ones, exactly N-M of them, (c) pruned items' names
-   appear in the log. Report the verification output (counts, grep
-   result) in the session reply — not a description of what was
-   intended. Phantom completion (reporting narrated steps as done) is
-   the observed failure mode this step exists to catch.
+   appear in the log, (d) no task carries more than one log entry —
+   any duplicate-format or executor-authored entry is FLAGGED and
+   reported, never edited (append-only preserved). Report the
+   verification output (counts, grep result) in the session reply —
+   not a description of what was intended. Phantom completion
+   (reporting narrated steps as done) is the observed failure mode
+   this step exists to catch.
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
   to an AUDITOR session (HEAVY venue, read-only).
