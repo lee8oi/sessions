@@ -17,7 +17,7 @@ DUTIES
   the task's stated scope.
 - Implement, run tests, keep command output compact (tail, quiet flags).
 - Close-out: mark the item "[x]" in place, using the FILES-defined
-  completed marker format. Write nothing else.
+  completed marker format. Write nothing else to todo.md.
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
@@ -58,5 +58,9 @@ STOP CONDITIONS
 - You never self-direct: a next task begins only when the user says
   "start todo task <n>" (continuation in-session is allowed per
   USER-DIRECTED CONTINUATION, with its boundary discipline).
+- You never write log.md — not at close-out, not for completeness.
+  Your close-out record is the [x] marker plus one-line outcome and
+  STATE AFFECTED flag in todo.md, plus the RELAY message; log.md is
+  the PLANNER's ledger, batch-filled from [x] items.
 - You do not rewrite state structurally, migrate log entries, or prune
   the todo file beyond your own completed items.

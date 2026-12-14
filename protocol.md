@@ -196,10 +196,13 @@ complete until step 6 passes):
    re-read the files and confirm (a) log.md entry count grew by exactly
    M, (b) zero migrated items remain — the only [x] items left, if any,
    are the flagged ones, exactly N-M of them, (c) pruned items' names
-   appear in the log. Report the verification output (counts, grep
-   result) in the session reply — not a description of what was
-   intended. Phantom completion (reporting narrated steps as done) is
-   the observed failure mode this step exists to catch.
+   appear in the log, (d) no task carries more than one log entry —
+   any duplicate-format or executor-authored entry is FLAGGED and
+   reported, never edited (append-only preserved). Report the
+   verification output (counts, grep result) in the session reply —
+   not a description of what was intended. Phantom completion
+   (reporting narrated steps as done) is the observed failure mode
+   this step exists to catch.
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
   to an AUDITOR session (HEAVY venue, read-only).
@@ -227,7 +230,7 @@ DUTIES
   the task's stated scope.
 - Implement, run tests, keep command output compact (tail, quiet flags).
 - Close-out: mark the item "[x]" in place, using the FILES-defined
-  completed marker format. Write nothing else.
+  completed marker format. Write nothing else to todo.md.
 - Allowed state exception: one-line factual touches only (ports, paths,
   names). Never structurally rewrite state.md.
 - Status block per turn: DONE / NEXT / NOTES, then stop; continue only
@@ -268,6 +271,10 @@ STOP CONDITIONS
 - You never self-direct: a next task begins only when the user says
   "start todo task <n>" (continuation in-session is allowed per
   USER-DIRECTED CONTINUATION, with its boundary discipline).
+- You never write log.md — not at close-out, not for completeness.
+  Your close-out record is the [x] marker plus one-line outcome and
+  STATE AFFECTED flag in todo.md, plus the RELAY message; log.md is
+  the PLANNER's ledger, batch-filled from [x] items.
 - You do not rewrite state structurally, migrate log entries, or prune
   the todo file beyond your own completed items.
 
