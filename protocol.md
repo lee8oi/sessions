@@ -132,7 +132,14 @@ REGENERATION (extract maintenance)
   their master sections; (2) edit the master; (3) regenerate ALL FOUR
   kit extracts (init, planner, executor, auditor) every pass —
   selective per-amendment regeneration is prohibited; a clause that
-  vanishes from an unregenerated extract ships no protection;
+  vanishes from an unregenerated extract ships no protection.
+  Regeneration is mechanical: run the kit repo's regen.sh (plain run
+  emits the four extracts; regen.sh --check regenerates to temp, diffs
+  against the committed extracts, and exits nonzero on drift — run it
+  as a pre-commit gate). Extract-only boilerplate (role preambles,
+  init's condensed body) lives in regen.sh as constants annotated with
+  the master sections they mirror, so constant-vs-master drift stays
+  visible in diffs;
   (4) diff-check extracts against master; (5) AUDITOR SEMANTIC PASS for
   role-contract wording changes: read the full amended section in
   context and hunt contradictions with every other rule a session

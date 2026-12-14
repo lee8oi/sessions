@@ -21,6 +21,10 @@ FILES IN THIS REPO
                       protocol.md's REGENERATION section maps master
                       sections to extracts and orders the regen pass
   deploy.sh           deploys the kit into a project's sessions/ subdir
+  regen.sh            mechanically regenerates the four extracts from
+                      protocol.md (plain run emits; --check diffs
+                      against committed extracts, nonzero exit on
+                      drift — pre-commit gate)
   AGENTS-template.md  copied to a project root as AGENTS.md at conversion
   VERSION             current kit version, bumped per incremental change
 
