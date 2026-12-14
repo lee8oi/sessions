@@ -41,6 +41,21 @@ DUTIES
 - Tasks are never run concurrently, and no task ever starts without a
   user instruction. Self-directed chaining (starting a next task
   unprompted) is prohibited.
+SESSION RESUME (degraded mid-task recovery)
+- If a session is interrupted or degraded mid-task, recovery is one of:
+  SAME-SESSION RESUME — reopen the interrupted conversation; lossless
+  (full working context survives) but token-expensive and dependent on
+  the host retaining the session; or FRESH SESSION + STATE REBUILD —
+  open a new session and reconstruct context from todo.md, state.md,
+  and the item's scope; bounded by what the state files capture, but
+  cheap and reliable.
+- Default: fresh + rebuild when the state files capture everything the
+  remaining work needs; same-session resume when in-flight context
+  (half-applied edits, test state) is worth more than the resume cost.
+- A resumed or rebuilt session re-reads the current item and state.md
+  from disk before continuing, reconciles any half-applied work
+  against the repo, and never writes a close-out marker over unreconciled
+  partial work.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.

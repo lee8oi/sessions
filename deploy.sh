@@ -90,6 +90,7 @@ if [ -s "$NOTES_FILE" ]; then
   mv "$TMP2" "$TMP"
 fi
 mv "$TMP" "$TARGET/$INIT"
+chmod 644 "$TARGET/$INIT"  # normalize deployed init perms (cosmetic: match sibling kit files)
 echo "deploy: $INIT (Root: $ROOT)"
 
 # State files: scaffold only if absent; existing files are never touched.

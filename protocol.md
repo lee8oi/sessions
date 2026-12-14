@@ -64,6 +64,29 @@ changed." Discard-then-reread avoids append-drift; the delta report
 confirms adoption. Cheaper than a fresh conversation, safer than a bare
 reread. Only standing conversations need it — EXECUTOR and AUDITOR
 sessions are per-task and self-update from disk at launch.
+RESUMING HEAVY SESSIONS (conventions, product-neutral)
+Heavy-venue hosts offer three generic session operations, named here by
+behavior only: NAMED SESSION — open a session under an explicit name so
+later runs can target it; CONTINUE-LATEST — reopen the most recent
+session for the project when the last one ended cleanly; RESUME-BY-ID —
+reopen a stored session by its identifier when several exist.
+A session degraded or interrupted mid-task recovers by one of two paths:
+SAME-SESSION RESUME — reopen the interrupted conversation; lossless
+(full working context survives) but token-expensive and dependent on
+the host retaining the session. FRESH SESSION + STATE REBUILD — open a
+new session and reconstruct context from todo.md, state.md, and the
+item's scope; bounded by what the state files capture, but cheap and
+reliable. Default: fresh + rebuild when the state files capture
+everything the remaining work needs; same-session resume when
+in-flight context (half-applied edits, test state) is worth more than
+the resume cost. Hosts map these operations to whatever their own
+session controls are; no products are named here.
+DEPLOYED-COPY SELF-IDENTIFICATION: a deployed init.md self-identifies
+near the top, before LOAD ORDER — it states that a live init sits in a
+project's sessions/ subdirectory with every file it names a sibling
+there, so a root-level kit master copy (unfilled Root, unstamped Kit
+source) is never mistaken for a deployed one and the deployed copy is
+found at ./sessions/init.md.
 Kit file for conversion: AGENTS-template.md (this repo) is copied to the
 project root as AGENTS.md, placeholders filled, during CONVERSION.
 
@@ -113,7 +136,9 @@ REGENERATION (extract maintenance)
   (4) diff-check extracts against master; (5) AUDITOR SEMANTIC PASS for
   role-contract wording changes: read the full amended section in
   context and hunt contradictions with every other rule a session
-  reads near it, before commit; (6) bump VERSION, commit, redeploy
+  reads near it, before commit — the pass's checks performed and its
+  verdict (pass/fail plus any contradiction found) must be REPORTED IN
+  SESSION OUTPUT before the commit is made, not merely formed; (6) bump VERSION, commit, redeploy
   converted projects.
 
 FILES (authoritative definitions)
@@ -257,6 +282,21 @@ DUTIES
 - Tasks are never run concurrently, and no task ever starts without a
   user instruction. Self-directed chaining (starting a next task
   unprompted) is prohibited.
+SESSION RESUME (degraded mid-task recovery)
+- If a session is interrupted or degraded mid-task, recovery is one of:
+  SAME-SESSION RESUME — reopen the interrupted conversation; lossless
+  (full working context survives) but token-expensive and dependent on
+  the host retaining the session; or FRESH SESSION + STATE REBUILD —
+  open a new session and reconstruct context from todo.md, state.md,
+  and the item's scope; bounded by what the state files capture, but
+  cheap and reliable.
+- Default: fresh + rebuild when the state files capture everything the
+  remaining work needs; same-session resume when in-flight context
+  (half-applied edits, test state) is worth more than the resume cost.
+- A resumed or rebuilt session re-reads the current item and state.md
+  from disk before continuing, reconciles any half-applied work
+  against the repo, and never writes a close-out marker over unreconciled
+  partial work.
 REFERRALS
 - Need for approach decisions, uncertain architecture, or unclear scope
   -> refer user to an AUDITOR session (read-only) before proceeding.

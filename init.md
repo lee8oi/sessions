@@ -1,5 +1,12 @@
 SESSION INIT — shared bootstrap, load this file FIRST
 
+DEPLOYED COPY: this init.md lives in a project's sessions/ subdirectory
+(per its Root and LOCATION lines below) alongside every session file it
+names — state.md, todo.md, log.md, and the role contracts. If this
+statement does not match the file in front of you (e.g. an unfilled
+Root, no Kit source stamp), it is a kit-master copy at a repo root, not
+the deployed copy: load the deployed one at ./sessions/init.md.
+
 LOAD ORDER
 1. This file (init.md)
 2. <role>.md — the role named for this session (planner, executor,
@@ -15,6 +22,8 @@ mixed-version context. To refresh an in-flight conversation, say:
 "RE-INITIALIZE: discard your prior loaded copies of init and your role
 contract, reread both from disk, adopt them as your sole contract, and
 report what changed."
+SESSION RESUME (HEAVY venues): recovery options and the resume-vs-rebuild
+rule are defined in the role contracts; this file does not restate them.
 
 PROJECT ROOT (filled in per project copy; PLANNER sessions run in a
 LIGHT venue with no working directory and resolve paths from this line
