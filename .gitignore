@@ -1,5 +1,6 @@
 .pre-protocol*
 *.un~
+owner-notes.md
 
 # Dogfood instance state (managed by the kit's own deployed sessions/)
 /AGENTS.md
