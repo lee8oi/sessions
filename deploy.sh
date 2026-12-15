@@ -3,8 +3,9 @@
 # Usage: deploy.sh <project-root>
 #
 # Deploys into <project-root>/sessions/ (created if absent):
-#   init.md + planner.md + executor.md + auditor.md + empty state.md /
-#   todo.md / log.md scaffolds (only if absent — never overwritten).
+#   init.md + planner.md + executor.md + auditor.md + designer.md +
+#   empty state.md / todo.md / log.md scaffolds (only if absent — never
+#   overwritten).
 # - Role files deploy verbatim; drifted copies are overwritten (they are
 #   generated extracts, never hand-edited — edit the master, redeploy).
 # - init.md is MERGED: Root line filled with the PROJECT ROOT (not the
@@ -28,7 +29,7 @@ TARGET="$ROOT/sessions"
 mkdir -p "$TARGET"
 
 INIT=init.md
-KIT="$INIT planner.md executor.md auditor.md"
+KIT="$INIT planner.md executor.md auditor.md designer.md"
 STATE_FILES="state.md todo.md log.md"
 SCAFFOLD_STATE='# CURRENT STATE ONLY. Rewritten, never appended.
 '
@@ -69,7 +70,7 @@ if [ -f "$TARGET/$INIT" ]; then
 fi
 
 # Role files: verbatim, with drift warning.
-for f in planner.md executor.md auditor.md; do
+for f in planner.md executor.md auditor.md designer.md; do
   if [ -f "$TARGET/$f" ] && ! cmp -s "$SRC/$f" "$TARGET/$f"; then
     echo "overwriting drifted copy: $TARGET/$f"
   else

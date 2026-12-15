@@ -1,4 +1,4 @@
-Sessions kit — three-role AI session protocol (PLANNER / EXECUTOR / AUDITOR)
+Sessions kit — four-role AI session protocol (PLANNER / EXECUTOR / AUDITOR / DESIGNER)
 
 State lives in files, sessions carry only their role. Roles bind to two
 model tiers — LIGHT (cheap conversational) and HEAVY (agentic, filesystem
@@ -8,20 +8,22 @@ ROLES AND TIERS
   PLANNER   LIGHT               prepare tasks, maintain files, distill
   EXECUTOR  HEAVY              one task at a time, minimal close-out
   AUDITOR   HEAVY, read-only   judge correctness, decide approaches
+  DESIGNER  HEAVY              design direction, specs, prototypes, critique
 
 Routing heuristic: judgment about correctness/approach goes to a HEAVY
-model (AUDITOR); high-volume fidelity to existing structure goes to a
-LIGHT model (PLANNER).
+model (AUDITOR); design judgment goes to a HEAVY model (DESIGNER);
+high-volume fidelity to existing structure goes to a LIGHT model
+(PLANNER).
 
 FILES IN THIS REPO
   protocol.md         CANONICAL MASTER — edit here only
   init.md             shared bootstrap block, loaded FIRST by sessions
-  planner.md / executor.md / auditor.md
+  planner.md / executor.md / auditor.md / designer.md
                       generated extracts of the master, never hand-edited;
                       protocol.md's REGENERATION section maps master
                       sections to extracts and orders the regen pass
   deploy.sh           deploys the kit into a project's sessions/ subdir
-  regen.sh            mechanically regenerates the four extracts from
+  regen.sh            mechanically regenerates the five extracts from
                       protocol.md (plain run emits; --check diffs
                       against committed extracts, nonzero exit on
                       drift — pre-commit gate)
@@ -30,21 +32,24 @@ FILES IN THIS REPO
 
 DEPLOYED PER PROJECT (in sessions/ at the project root)
   init.md    shared block + per-project PROJECT NOTES
-  planner.md / executor.md / auditor.md   role contracts
+  planner.md / executor.md / auditor.md / designer.md   role contracts
   state.md   NOW — current project state, rewritten never appended
   todo.md    NEXT — work queue, pending first, completed marked [x]
   log.md     DONE — append-only outcomes ledger
   blockers.md  blocker evidence per blocked todo item, created on demand
                by the executor's circuit breaker; PLANNER adds the todo
                pointer and prunes resolved entries
+  design/    at the project root (outside sessions/), created on demand
+               by DESIGNER engagements — not scaffolded by deploy.sh
 
 New feature ideas route AUDITOR first (approach decision), then PLANNER
-(draft todo item), then EXECUTOR.
+(draft todo item), then EXECUTOR. Design work routes DESIGNER, then
+PLANNER (distill the design doc into todo items), then EXECUTOR.
 
 DEPLOYMENT
   ./deploy.sh <project-root>
 Creates sessions/, migrates any old session-prefixed files from earlier
-kit versions, deploys the four kit files (init merged: Root line filled,
+kit versions, deploys the five kit files (init merged: Root line filled,
 PROJECT NOTES preserved), scaffolds the three state files only if absent,
 and reports a missing AGENTS.md.
 

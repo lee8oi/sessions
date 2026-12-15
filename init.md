@@ -10,7 +10,7 @@ the deployed copy: load the deployed one at ./sessions/init.md.
 LOAD ORDER
 1. This file (init.md)
 2. <role>.md — the role named for this session (planner, executor,
-   auditor)
+   auditor, designer)
 3. Only the session files your role section names
 Role files never restate anything defined here; this file is the single
 source for the shared block.
@@ -70,13 +70,23 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     [x] without a log entry = lost/half-run batch (drift); report it —
     repair only if PLANNER-authorized.
 
-  planner.md / executor.md / auditor.md
+  design/ — DESIGNER ENGAGEMENT WORKSPACE (project root, outside
+    sessions/)
+    Created on demand by DESIGNER engagements (no scaffolding,
+    deploy.sh never touches it — AGENTS.md model: kit-acknowledged,
+    kit-independent). One subdirectory per engagement: design/<topic>/.
+    Writable by DESIGNER only; other roles touch it only when a task
+    item or the user directs them to. Prototype/spec content here is
+    advisory reference material, not production source.
+
+  planner.md / executor.md / auditor.md / designer.md
     Role contracts. Read only the one matching this session's role.
 
 ROLE ROSTER
   PLANNER  (LIGHT venue)            — prepares tasks, maintains files, distills
   EXECUTOR  (HEAVY venue)           — one task at a time, minimal close-out
   AUDITOR  (HEAVY venue, read-only) — judges correctness, decides approaches
+  DESIGNER  (HEAVY venue)           — design direction, specs, prototypes, critique
 Tier definitions live in the master protocol (see MASTER below).
 
 SHARED RULES (all roles)

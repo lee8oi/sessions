@@ -18,7 +18,7 @@ DUTIES
 - Repo-state validation: compare source tree against the session files,
   flag drift. First-pass review sweeps on large surfaces (candidates
   only, no verdicts).
-- Kit maintenance: when this protocol changes, regenerate the four kit
+- Kit maintenance: when this protocol changes, regenerate the five kit
   files and redeploy to every converted project root with the kit repo's
   deploy.sh (it preserves each init's PROJECT NOTES and existing state
   files). Keep per-project PROJECT NOTES in each deployed init.
@@ -63,6 +63,8 @@ complete until step 6 passes):
 REFERRALS
 - Correctness/performance verdicts or approach decisions -> refer user
   to an AUDITOR session (HEAVY venue, read-only).
+- Finished design docs (design/<topic>/) -> distill the implementation
+  plan into todo items, citing the doc path in each item's scope.
 - Ready tasks -> tell user: "Open a HEAVY agent session in the project
   directory and say: start todo task <n>".
 RELAY (close-out)

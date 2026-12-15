@@ -1,12 +1,12 @@
 #!/bin/sh
-# regen.sh — mechanically regenerate the four kit extracts (init.md,
-# planner.md, executor.md, auditor.md) from protocol.md (the CANONICAL
-# MASTER), then either emit them (--emit, default) or run in --check
-# mode: regenerate to temp, diff against the committed extracts, and
-# exit nonzero on any drift.
+# regen.sh — mechanically regenerate the five kit extracts (init.md,
+# planner.md, executor.md, auditor.md, designer.md) from protocol.md
+# (the CANONICAL MASTER), then either emit them (--emit, default) or run
+# in --check mode: regenerate to temp, diff against the committed
+# extracts, and exit nonzero on any drift.
 #
 # Usage:
-#   regen.sh            emit: regenerate the four kit extracts in place
+#   regen.sh            emit: regenerate the five kit extracts in place
 #   regen.sh --check    gate: regenerate to temp, diff vs committed
 #                       extracts, exit 1 on drift, 0 on clean
 #
@@ -14,10 +14,10 @@
 # from its own directory), usage header, drift is reported not ignored.
 #
 # WHAT IS MECHANICAL vs WHAT IS CONSTANT
-# - planner/executor/auditor bodies splice their master ROLE sections
-#   (delimited by header text, never line numbers) under per-extract
-#   preambles carried as constants here, each annotated with the master
-#   section it mirrors.
+# - planner/executor/auditor/designer bodies splice their master ROLE
+#   sections (delimited by header text, never line numbers) under
+#   per-extract preambles carried as constants here, each annotated
+#   with the master section it mirrors.
 # - init.md's body is a deliberate condensation of SESSION BOOTSTRAP,
 #   FILES + INVARIANT, and SHARED RULES, plus ROLE ROSTER summary lines
 #   and the DEPLOYED COPY header — the condensation lives here as the
@@ -68,6 +68,7 @@ require_header "CONVERSION "
 require_header "ROLE: PLANNER"
 require_header "ROLE: EXECUTOR"
 require_header "ROLE: AUDITOR"
+require_header "ROLE: DESIGNER"
 require_header "FILES "
 require_header "INVARIANT "
 require_header "SHARED RULES "
@@ -97,6 +98,9 @@ SETUP_AUD='SETUP
 Start in the project directory (Root line in init.md), confirm a HEAVY
 model is active, put the agent in a read-only or plan mode where the
 host offers one, then declare this role. Read-only.'
+SETUP_DES='SETUP
+Start in the project directory (Root line in init.md), confirm a HEAVY
+model is active, then declare this role.'
 
 # Shared RELAY block appended to every role extract — mirrors the
 # master's RELAY (session close-out message) section (the section is
@@ -148,7 +152,7 @@ the deployed copy: load the deployed one at ./sessions/init.md.'
 INIT_LOAD_ORDER='LOAD ORDER
 1. This file (init.md)
 2. <role>.md — the role named for this session (planner, executor,
-   auditor)
+   auditor, designer)
 3. Only the session files your role section names
 Role files never restate anything defined here; this file is the single
 source for the shared block.
@@ -212,7 +216,16 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     [x] without a log entry = lost/half-run batch (drift); report it —
     repair only if PLANNER-authorized.
 
-  planner.md / executor.md / auditor.md
+  design/ — DESIGNER ENGAGEMENT WORKSPACE (project root, outside
+    sessions/)
+    Created on demand by DESIGNER engagements (no scaffolding,
+    deploy.sh never touches it — AGENTS.md model: kit-acknowledged,
+    kit-independent). One subdirectory per engagement: design/<topic>/.
+    Writable by DESIGNER only; other roles touch it only when a task
+    item or the user directs them to. Prototype/spec content here is
+    advisory reference material, not production source.
+
+  planner.md / executor.md / auditor.md / designer.md
     Role contracts. Read only the one matching this session'"'"'s role.'
 
 # INIT_ROLE_ROSTER — mirrors TIER ROUTING role bindings, summary form
@@ -222,6 +235,7 @@ INIT_ROLE_ROSTER='ROLE ROSTER
   PLANNER  (LIGHT venue)            — prepares tasks, maintains files, distills
   EXECUTOR  (HEAVY venue)           — one task at a time, minimal close-out
   AUDITOR  (HEAVY venue, read-only) — judges correctness, decides approaches
+  DESIGNER  (HEAVY venue)           — design direction, specs, prototypes, critique
 Tier definitions live in the master protocol (see MASTER below).'
 
 # INIT_SHARED_RULES — mirrors SHARED RULES (all roles), condensed to
@@ -283,23 +297,27 @@ assemble_init() {
 }
 
 assemble_role() {
-  # $1 = "PLANNER"|"EXECUTOR"|"AUDITOR"; emits banner, preamble,
-  # transformed SETUP line, the ROLE body, then (AUDITOR only) the
-  # shared RELAY block, mirroring the committed extract layout.
+  # $1 = "PLANNER"|"EXECUTOR"|"AUDITOR"|"DESIGNER"; emits banner,
+  # preamble, transformed SETUP line, the ROLE body, then (AUDITOR and
+  # DESIGNER only) the shared RELAY block, mirroring the committed
+  # extract layout.
   printf 'SESSION %s — role contract\n' "$1"
   printf '%s\n\n' "$PREAMBLE_PLAN"
   case "$1" in
     PLANNER)  printf '%s\n' "$SETUP_PLAN" ;;
     EXECUTOR) printf '%s\n' "$SETUP_EXEC" ;;
     AUDITOR)  printf '%s\n' "$SETUP_AUD" ;;
+    DESIGNER) printf '%s\n' "$SETUP_DES" ;;
   esac
   # Role body: everything after the master ROLE: header line up to the
   # next top-level delimiter (trailing blank lines stripped so each
-  # extract ends flush; auditor's shared RELAY block is appended after).
+  # extract ends flush; auditor's and designer's shared RELAY blocks are
+  # appended after).
   case "$1" in
     PLANNER)  start='^ROLE: PLANNER';  end='^ROLE: EXECUTOR' ;;
     EXECUTOR) start='^ROLE: EXECUTOR'; end='^ROLE: AUDITOR' ;;
-    AUDITOR)  start='^ROLE: AUDITOR';  end='^RELAY \(session close-out message\)$' ;;
+    AUDITOR)  start='^ROLE: AUDITOR';  end='^ROLE: DESIGNER' ;;
+    DESIGNER) start='^ROLE: DESIGNER'; end='^RELAY \(session close-out message\)$' ;;
   esac
   awk -v re="$start" -v rend="$end" '
     !f && $0 ~ re { f = 1; next }             # skip the ROLE: header line
@@ -309,9 +327,9 @@ assemble_role() {
     b { buf = buf $0 "\n"; if ($0 != "") last = length(buf) }
     END { printf "%s", substr(buf, 1, last) }
   ' "$MASTER"
-  if [ "$1" = "AUDITOR" ]; then
-    printf '\n%s\n' "$RELAY_SHARED"
-  fi
+  case "$1" in
+    AUDITOR|DESIGNER) printf '\n%s\n' "$RELAY_SHARED" ;;
+  esac
 }
 
 emit_to() { # $1 = target directory
@@ -321,6 +339,7 @@ emit_to() { # $1 = target directory
   assemble_role PLANNER  > "$d/planner.md"
   assemble_role EXECUTOR > "$d/executor.md"
   assemble_role AUDITOR  > "$d/auditor.md"
+  assemble_role DESIGNER > "$d/designer.md"
 }
 
 strip_trailing_blanks() { # reads stdin, prints sans trailing blank lines
@@ -332,7 +351,7 @@ if [ "$MODE" = "check" ]; then
   trap 'rm -rf "$TMP"' EXIT
   emit_to "$TMP"
   rc=0
-  for f in init.md planner.md executor.md auditor.md; do
+  for f in init.md planner.md executor.md auditor.md designer.md; do
     if cmp -s "$TMP/$f" "$SRC/$f"; then
       echo "ok: $f matches regen output"
     else
@@ -342,7 +361,7 @@ if [ "$MODE" = "check" ]; then
     fi
   done
   if [ "$rc" -eq 0 ]; then
-    echo "check: all four extracts match master regen"
+    echo "check: all five extracts match master regen"
   else
     echo "check: FAILED — regenerate (plain run) or repair master/constants" >&2
   fi
@@ -351,7 +370,7 @@ else
   TMP=$(mktemp -d)
   trap 'rm -rf "$TMP"' EXIT
   emit_to "$TMP"
-  for f in init.md planner.md executor.md auditor.md; do
+  for f in init.md planner.md executor.md auditor.md designer.md; do
     if cmp -s "$TMP/$f" "$SRC/$f"; then
       echo "unchanged: $f"
     else
