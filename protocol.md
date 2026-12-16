@@ -52,8 +52,9 @@ sessions/, renames any old-prefix files from earlier kit versions,
 deploys the five kit files (init merged: Root line filled with the
 project ROOT, PROJECT NOTES preserved), scaffolds state.md and log.md
 only if absent (tasks/ is never scaffolded; todo.md is not scaffolded —
-an existing todo.md is pre-migration legacy, converted per CONVERSION
-and the migration procedure), and reports a missing AGENTS.md.
+an existing todo.md is pre-migration legacy, converted per the
+pre-migration queue conversion in CONVERSION), and reports a missing
+AGENTS.md.
 Load order: init.md -> <role>.md -> the session files the role names.
 In a LIGHT venue, paste/attach init + role file; the Root and LOCATION
 lines in init resolve the project directory and the sessions/ subdir.
@@ -93,7 +94,9 @@ near the top, before LOAD ORDER — it states that a live init sits in a
 project's sessions/ subdirectory with every file it names a sibling
 there, so a root-level kit master copy (unfilled Root, unstamped Kit
 source) is never mistaken for a deployed one and the deployed copy is
-found at ./sessions/init.md.
+found at ./sessions/init.md. It also flags pre-migration state: if
+sessions/todo.md exists and sessions/tasks/ does not, the instance is
+pre-migration — follow CONVERSION before any queue work.
 Kit file for conversion: AGENTS-template.md (this repo) is copied to the
 project root as AGENTS.md, placeholders filled, during CONVERSION.
 
@@ -119,6 +122,20 @@ Order matters: deploy first, then convert in one PLANNER session.
 4. Create AGENTS.md at the project root from the kit's AGENTS-template.md,
    filling the placeholders. Project is live on the protocol; subsequent
    sessions bootstrap steady-state (see SESSION BOOTSTRAP).
+5. Pre-migration queue conversion (todo.md era -> task files). QUIESCE
+   point: no in-flight task sessions during the conversion (RE-
+   INITIALIZE alone does not prevent write-after-retirement). Order:
+   a. [x] items in todo.md -> log entries FIRST, batched through the
+      new procedure (append to log.md; no intermediate done/ files —
+      old-regime [x] items skip the move step).
+   b. Task-file creation SECOND: each pending item ->
+      sessions/tasks/pending/NNN.md, fields transcribed verbatim.
+   c. todo.md -> todo.pre-task-files.md rename LAST, as the commit
+      point (kept for audit; never deleted by the kit).
+   Idempotent re-runs: diff the legacy todo against tasks/ — a re-run
+   fills gaps only; never renumbers or duplicates. A stray todo.md
+   appearing after the rename is a stale-session signal: flag it in
+   reconciliation, do not delete it.
 Conversion is a normal PLANNER distillation task — no extra mechanism.
 Terminology: legacy projects may name their handoff session-handoff.md;
 its protocol successor is state.md. The completed-item flag is
@@ -648,7 +665,10 @@ SHARED RULES (all roles)
   explicitly directs that run in that session; direction is
   per-instance and EPHEMERAL — never recorded in logs, state files,
   or session records as standing permission. Deploy events may be
-  noted as past facts; they carry no forward authorization.
+  noted as past facts; they carry no forward authorization. Kit
+  tasks, briefs, relays, and contracts name or direct attention at
+  no project but their own; external projects are referenced as
+  abstract deployment classes only.
 - state.md must stay small enough to be read in full cheaply; each
   task file stays individually terse (NAME + DONE minimum); anything
   bulky lives in the log or the repo itself.

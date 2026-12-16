@@ -1,0 +1,120 @@
+#!/bin/sh
+# selftest — reproducible self-test for scripts/task (kit tooling).
+# Usage: scripts/selftest
+# Resolves its own directory (no hardcoded paths); builds a temp
+# fixture under $TMPDIR (default /tmp); positive + error paths;
+# removes the fixture on exit (trap); prints one "ok:"/"FAIL:" line
+# per case and a summary. Exit 0 iff every case passes.
+# Structure is the kit precedent for self-testing future tooling:
+# locate tool -> mktemp fixture -> trap cleanup -> case table of
+# expected-pass/expected-fail invocations -> counted summary.
+
+set -u
+
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TASK="$HERE/task"
+[ -x "$TASK" ] || { echo "selftest: missing executable $TASK" >&2; exit 1; }
+
+TMP=${TMPDIR:-/tmp}
+FX=$(mktemp -d "$TMP/task-selftest.XXXXXX") || exit 1
+trap 'rm -rf "$FX"' EXIT
+
+PASS=0
+FAIL=0
+ok()   { PASS=$((PASS + 1)); echo "ok: $1"; }
+bad()  { FAIL=$((FAIL + 1)); echo "FAIL: $1" >&2; }
+
+ROOT="$FX/project"
+mkdir -p "$ROOT/sessions"
+
+# --- positive paths (virgin fixture) ---------------------------------------
+printf 'NAME: st-alpha\nDONE: alpha criteria\n' \
+  | "$TASK" --root "$ROOT" new 001 >/dev/null 2>&1 \
+  && ok "D1-regression: task new 001 succeeds on virgin fixture" \
+  || bad "D1-regression: task new 001 on virgin fixture"
+
+printf 'NAME: st-beta\nDONE: beta criteria\nHINT: MECHANICAL\n' \
+  | "$TASK" --root "$ROOT" new 002 >/dev/null 2>&1 \
+  && ok "new 002 with HINT" \
+  || bad "new 002 with HINT"
+
+"$TASK" --root "$ROOT" list >/dev/null 2>&1 \
+  && ok "list on populated queue" \
+  || bad "list on populated queue"
+
+# OUTCOME-bearing content, then dry-run and real done
+printf 'NAME: st-alpha\nDONE: alpha criteria\nOUTCOME: alpha works\n' \
+  > "$ROOT/sessions/tasks/pending/001.md"
+"$TASK" --root "$ROOT" done --dry-run 001 >/dev/null 2>&1 \
+  && [ -f "$ROOT/sessions/tasks/pending/001.md" ] \
+  && ok "done --dry-run: preview, no move" \
+  || bad "done --dry-run: preview, no move"
+
+"$TASK" --root "$ROOT" done 001 >/dev/null 2>&1 \
+  && [ -f "$ROOT/sessions/tasks/done/001.md" ] \
+  && [ ! -f "$ROOT/sessions/tasks/pending/001.md" ] \
+  && ok "done: pending->move with OUTCOME present" \
+  || bad "done: pending->move with OUTCOME present"
+
+"$TASK" --root "$ROOT" verify >/dev/null 2>&1 \
+  && ok "verify: PASS on clean queue" \
+  || bad "verify: PASS on clean queue"
+
+# --- error paths ------------------------------------------------------------
+"$TASK" --root "$FX/no-such-root" list >/dev/null 2>&1 \
+  && bad "bad root: must refuse" \
+  || ok "bad root: refused"
+
+printf 'NAME: dup\nDONE: x\n' \
+  | "$TASK" --root "$ROOT" new 001 >/dev/null 2>&1 \
+  && bad "duplicate-refuse: NNN reuse must fail" \
+  || ok "duplicate-refuse: NNN reuse refused"
+
+printf 'NAME: no-done\n' \
+  | "$TASK" --root "$ROOT" new 003 >/dev/null 2>&1 \
+  && bad "schema: missing DONE must fail" \
+  || ok "schema: missing DONE refused"
+
+"$TASK" --root "$ROOT" done 002 >/dev/null 2>&1 \
+  && bad "done without OUTCOME: must refuse" \
+  || ok "done without OUTCOME refused"
+
+"$TASK" --root "$ROOT" batch --migrate 001 >/dev/null 2>&1 \
+  && bad "batch without --yes: must refuse" \
+  || ok "batch without --yes refused"
+
+# dry-run batch: file must remain
+"$TASK" --root "$ROOT" batch --migrate 001 --dry-run >/dev/null 2>&1 \
+  && [ -f "$ROOT/sessions/tasks/done/001.md" ] \
+  && ok "batch --dry-run: no writes" \
+  || bad "batch --dry-run: no writes"
+
+# A3 collision: same NNN in pending/ and done/ -> verify fails
+printf 'NAME: st-beta\nDONE: beta criteria\nOUTCOME: beta done\n' \
+  > "$ROOT/sessions/tasks/done/002.md"
+cp "$ROOT/sessions/tasks/done/002.md" "$ROOT/sessions/tasks/pending/002.md"
+"$TASK" --root "$ROOT" verify >/dev/null 2>&1 \
+  && bad "A3: dual-residency must fail verify" \
+  || ok "A3: dual-residency caught by verify"
+rm -f "$ROOT/sessions/tasks/pending/002.md"
+
+# real batch first (prunes 001) so done/ holds exactly the flagged set
+printf '# APPEND-ONLY OUTCOMES LEDGER\n' > "$ROOT/sessions/log.md"
+"$TASK" --root "$ROOT" batch --migrate 001 --yes >/dev/null 2>&1 \
+  && [ ! -f "$ROOT/sessions/tasks/done/001.md" ] \
+  && grep -q 'st-alpha' "$ROOT/sessions/log.md" \
+  && ok "batch --yes: append + prune + verify" \
+  || bad "batch --yes: append + prune + verify"
+
+# expect-flagged: done/ is now exactly {002}; match passes, mismatch fails
+"$TASK" --root "$ROOT" verify --expect-flagged 002 >/dev/null 2>&1 \
+  && ok "expect-flagged: match passes" \
+  || bad "expect-flagged: match passes"
+"$TASK" --root "$ROOT" verify --expect-flagged 009 >/dev/null 2>&1 \
+  && bad "expect-flagged: mismatch must fail" \
+  || ok "expect-flagged: mismatch fails"
+
+# --- summary ----------------------------------------------------------------
+echo "selftest: $PASS passed, $FAIL failed (fixture: $FX, removed on exit)"
+[ "$FAIL" -eq 0 ] || exit 1
+exit 0

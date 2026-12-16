@@ -6,6 +6,9 @@ names — state.md, tasks/, log.md, and the role contracts. If this
 statement does not match the file in front of you (e.g. an unfilled
 Root, no Kit source stamp), it is a kit-master copy at a repo root, not
 the deployed copy: load the deployed one at ./sessions/init.md.
+Pre-migration: if sessions/todo.md exists and sessions/tasks/ does
+not, this instance is pre-migration — follow CONVERSION before any
+queue work.
 
 LOAD ORDER
 1. This file (init.md)
@@ -108,7 +111,9 @@ SHARED RULES (all roles)
   cross-project write authority. deploy.sh to other projects only on
   the user's explicit in-session direction — per-instance, EPHEMERAL,
   never recorded as standing permission; past deploy facts carry no
-  forward authorization.
+  forward authorization. Kit tasks, briefs, relays, and contracts
+  name or direct attention at no project but their own; external
+  projects are referenced as abstract deployment classes only.
 - state.md and each task file stay small enough to read in full
   cheaply; bulky material lives in the log or the repo itself.
 - New work must be a task file in tasks/pending/ (written by PLANNER)

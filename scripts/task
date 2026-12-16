@@ -98,6 +98,13 @@ require_tasks() {
   mkdir -p "$PENDING" "$DONE"
 }
 
+# new/list bootstrap: check-and-create in one step (mkdir -p before
+# any error) so a virgin root can start a queue — FILES: tasks/ is
+# created on demand. done/batch/verify keep require_tasks above.
+ensure_queue() {
+  mkdir -p "$PENDING" "$DONE"
+}
+
 valid_nnn() {
   case "$1" in
     [0-9][0-9][0-9]) return 0 ;;
@@ -162,7 +169,7 @@ atomic_write() { # $1=dest $2=src-temp
 # --- commands --------------------------------------------------------------
 
 cmd_list() {
-  require_tasks
+  ensure_queue
   echo "derived view — NEVER authoritative (generated from files; no index record)"
   echo "pending/:"
   n=0
@@ -195,7 +202,7 @@ cmd_show() {
 
 cmd_new() {
   valid_nnn "$NNN" || exit 1
-  require_tasks
+  ensure_queue
   dest="$PENDING/$NNN.md"
   if [ -f "$dest" ] || [ -f "$DONE/$NNN.md" ]; then
     echo "error: $NNN.md already exists (numbers never reused)" >&2
