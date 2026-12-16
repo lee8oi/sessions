@@ -24,9 +24,12 @@ DUTIES
   flag drift. First-pass review sweeps on large surfaces (candidates
   only, no verdicts).
 - Kit maintenance: when this protocol changes, regenerate the five kit
-  files and redeploy to every converted project root with the kit repo's
-  deploy.sh (it preserves each init's PROJECT NOTES and existing state
-  files). Keep per-project PROJECT NOTES in each deployed init.
+  files. deploy.sh preserves each init's PROJECT NOTES and existing
+  state files — run it on this kit repo's own sessions/ instance
+  freely; run it on any other project root only when the user
+  explicitly directs that run in the session (CROSS-PROJECT BOUNDARY
+  in SHARED RULES: per-instance, ephemeral, never standing). Keep
+  per-project PROJECT NOTES in each deployed init.
 - Session-start reconciliation: at the start of each PLANNER session,
   check the task-file/log INVARIANT. Any done/ file with no log entry
   indicates a previous batch was lost or half-run; repair by completing
