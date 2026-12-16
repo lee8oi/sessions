@@ -21,8 +21,8 @@ RULES FOR THIS FILESYSTEM
 - Filesystem-capable agent sessions are EXECUTOR, AUDITOR, or DESIGNER
   (confirm a HEAVY model is active). A PLANNER task belongs in a LIGHT
   venue — refer the user there.
-- sessions/state.md, todo.md, log.md and the role files are system files
-  with strict ownership rules (defined in init). Never treat sessions/
-  as scratch space; write only what your role allows.
+- sessions/state.md, sessions/tasks/, log.md and the role files are
+  system files with strict ownership rules (defined in init). Never
+  treat sessions/ as scratch space; write only what your role allows.
 - The legacy file session-handoff.pre-protocol.md (if present) is a
   frozen archive. Read it for historical context only; never write to it.

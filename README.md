@@ -27,6 +27,10 @@ FILES IN THIS REPO
                       protocol.md (plain run emits; --check diffs
                       against committed extracts, nonzero exit on
                       drift — pre-commit gate)
+  scripts/task        task-file operations (kit source; zero policy by
+                      construction; NOT installed by deploy.sh — venues
+                      copy/invoke from the kit checkout; self-tested on
+                      a fixture project)
   AGENTS-template.md  copied to a project root as AGENTS.md at conversion
   VERSION             current kit version, bumped per incremental change
 
@@ -34,35 +38,41 @@ DEPLOYED PER PROJECT (in sessions/ at the project root)
   init.md    shared block + per-project PROJECT NOTES
   planner.md / executor.md / auditor.md / designer.md   role contracts
   state.md   NOW — current project state, rewritten never appended
-  todo.md    NEXT — work queue, pending first, completed marked [x]
+  tasks/     NEXT — work queue as per-task files: pending/NNN.md,
+             done/NNN.md (created on demand, never scaffolded by
+             deploy.sh); todo.md retired — converted instances keep
+             todo.pre-task-files.md for audit
   log.md     DONE — append-only outcomes ledger
-  blockers.md  blocker evidence per blocked todo item, created on demand
-               by the executor's circuit breaker; PLANNER adds the todo
-               pointer and prunes resolved entries
+  blockers.md  blocker evidence per blocked task file, created on demand
+               by the executor's circuit breaker; PLANNER adds the
+               pointer in the task file's NOTES and prunes resolved
+               entries
   design/    at the project root (outside sessions/), created on demand
                by DESIGNER engagements — not scaffolded by deploy.sh
 
 New feature ideas route AUDITOR first (approach decision), then PLANNER
-(draft todo item), then EXECUTOR. Design work routes DESIGNER, then
-PLANNER (distill the design doc into todo items), then EXECUTOR.
+(draft task file), then EXECUTOR. Design work routes DESIGNER, then
+PLANNER (distill the design doc into task files), then EXECUTOR.
 
 DEPLOYMENT
   ./deploy.sh <project-root>
 Creates sessions/, migrates any old session-prefixed files from earlier
 kit versions, deploys the five kit files (init merged: Root line filled,
-PROJECT NOTES preserved), scaffolds the three state files only if absent,
-and reports a missing AGENTS.md.
+PROJECT NOTES preserved), scaffolds state.md and log.md only if absent
+(tasks/ never scaffolded; todo.md not scaffolded — existing copies are
+pre-migration legacy), and reports a missing AGENTS.md.
 
 QUICK START (converting a legacy project)
 1. ./deploy.sh <project-root>        (kit lands, legacy file untouched)
 2. Fresh PLANNER session in a LIGHT venue: attach sessions/init.md +
    sessions/planner.md, declare the role, supply the legacy handoff as
    task material, and follow the CONVERSION section of protocol.md —
-   distill the legacy file into state.md, move backlog into todo.md,
-   rename the legacy file to session-handoff.pre-protocol.md.
+   distill the legacy file into state.md, turn backlog into pre-queue
+   jots / task files in sessions/tasks/pending/ at promotion, rename
+   the legacy file to session-handoff.pre-protocol.md.
 3. Create AGENTS.md from AGENTS-template.md with placeholders filled.
 4. Start a HEAVY agent session in the project directory and say
-   "start todo task <n>" to execute the first task.
+   "start task <n>" to execute the first task.
 
 PLANNER sessions: a fresh LIGHT conversation, loaded from disk (init.md +
 planner.md) — filesystem/connector reads are the primary bootstrap
@@ -76,6 +86,6 @@ context; use RE-INITIALIZE instead.
 Session close-outs end with a RELAY message composed for the receiving
 role (task brief, execution report, or audit findings) and relayed
 verbatim at your discretion; the receiving session treats it as
-advisory — todo.md and state.md outrank any relayed text.
+advisory — task files and state.md outrank any relayed text.
 EXECUTOR/AUDITOR sessions: fresh per task, bootstrapped via AGENTS.md;
 they self-load from disk at launch.

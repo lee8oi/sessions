@@ -2,7 +2,7 @@ SESSION INIT — shared bootstrap, load this file FIRST
 
 DEPLOYED COPY: this init.md lives in a project's sessions/ subdirectory
 (per its Root and LOCATION lines below) alongside every session file it
-names — state.md, todo.md, log.md, and the role contracts. If this
+names — state.md, tasks/, log.md, and the role contracts. If this
 statement does not match the file in front of you (e.g. an unfilled
 Root, no Kit source stamp), it is a kit-master copy at a repo root, not
 the deployed copy: load the deployed one at ./sessions/init.md.
@@ -30,11 +30,11 @@ LIGHT venue with no working directory and resolve paths from this line
 only)
   Root: __PROJECT_ROOT__
 LOCATION: all session files, including this one, live in the sessions/
-subdirectory of Root. A bare file name (state.md, todo.md) means
-Root/sessions/<that file>. AGENTS.md alone sits at Root.
+subdirectory of Root. A bare file name (state.md, log.md) or a tasks/
+path means Root/sessions/<that name>. AGENTS.md alone sits at Root.
 
 SESSION SYSTEM FILES
-Lifecycle: state = NOW, todo = NEXT, log = DONE.
+Lifecycle: state = NOW, task files = NEXT, log = DONE.
 
   state.md — CURRENT PROJECT STATE ONLY
     Architecture decisions, design, layout, conventions, known issues.
@@ -42,33 +42,42 @@ Lifecycle: state = NOW, todo = NEXT, log = DONE.
     Writers: PLANNER (structural). EXECUTOR: one-line factual touches
     only (ports, paths, names). Readers: all roles; AUDITOR never writes.
 
-  todo.md — WORK QUEUE
-    Pending items first. Completed stay marked "[x]" until PLANNER batch
-    maintenance prunes them. Pending format: name, scope, exact paths,
-    done criteria, MECHANICAL/JUDGMENT hint, optional NOTES.
-    Completed: "[x] <name> — <one-line outcome>" plus
-    "STATE AFFECTED: <what>" if state-bearing content changed.
-    NUMBERING: item numbers are stable identities, assigned by PLANNER
-    in creation order, never reused or resequenced at prune time.
-    Writers: PLANNER creates/updates; EXECUTOR marks only its own item.
+  tasks/ — WORK QUEUE (per-task files; created on demand — deploy.sh
+    never scaffolds it)
+    sessions/tasks/pending/NNN.md   NEXT — one file per queued task
+    sessions/tasks/done/NNN.md      completed, awaiting log migration
+    NUMBERING: item number = filename, zero-padded, assigned by PLANNER
+    in creation order; never reused or resequenced. pending->done is an
+    atomic mv; no marker text is rewritten.
+    Format (FIELDS, plain text): NAME, SCOPE, DONE, HINT, GATES,
+    NOTES, OUTCOME (close-out: one line + STATE AFFECTED if
+    state-bearing). Terse files valid: NAME + DONE suffices.
+    Writers: PLANNER creates/updates; EXECUTOR writes OUTCOME in its
+    own pending/NNN.md only, then moves it to done/. Derived listings
+    are never authoritative; no durable index line.
+    todo.md retired; converted instances keep todo.pre-task-files.md
+    for audit.
 
   log.md — APPEND-ONLY OUTCOMES LEDGER
     One entry per task: date, task name, outcome, files touched.
     Appended only, never edited; never read wholesale.
-    Writers: PLANNER only, batched from "[x]" items.
+    Writers: PLANNER only, batched from corroborated done/ files.
 
   blockers.md — MID-TASK BLOCKER EVIDENCE
     Created on demand by the executor's circuit breaker (no scaffolding).
-    One entry per blocked todo item, keyed by item number; distinct
-    blocked items coexist. Writers: EXECUTOR writes/overwrites own
+    One entry per blocked task, keyed by task file (NNN); distinct
+    blocked tasks coexist. Writers: EXECUTOR writes/overwrites own
     entries whole; PLANNER prunes resolved entries whole, never editing
     executor text; AUDITOR read-only.
 
-  INVARIANT (todo <-> log, all roles): every "[x]" item in todo.md
+  INVARIANT (task files <-> log, all roles): every file in tasks/done/
     corresponds to a completed task awaiting exactly one log entry;
-    batch maintenance restores this and its VERIFY step proves it. Any
-    [x] without a log entry = lost/half-run batch (drift); report it —
-    repair only if PLANNER-authorized.
+    after a clean batch, done/ contains ONLY the PLANNER-reported
+    flagged set — any other residue is drift; report it — repair only
+    if PLANNER-authorized. Flagged files exit the next batch (migrate,
+    respec, or annotate). No NNN in both pending/ and done/. Batch
+    maintenance restores this and its VERIFY step proves it (evidence:
+    tool-printed counts or command output).
 
   design/ — DESIGNER ENGAGEMENT WORKSPACE (project root, outside
     sessions/)
@@ -92,14 +101,15 @@ Tier definitions live in the master protocol (see MASTER below).
 SHARED RULES (all roles)
 - Load order above is mandatory; do not load other role files.
 - No session file duplicates another's content; reference by name.
-- state.md and todo.md stay small enough to read in full cheaply; bulky
-  material lives in the log or the repo itself.
-- New work must be in todo.md (written by PLANNER) before any EXECUTOR
-  session starts on it.
+- state.md and each task file stay small enough to read in full
+  cheaply; bulky material lives in the log or the repo itself.
+- New work must be a task file in tasks/pending/ (written by PLANNER)
+  before any EXECUTOR session starts on it — no task file, no start.
 - Blocked mid-task: the executor stops under its circuit breaker and
-  records raw evidence in blockers.md; todo carries only the PLANNER's
-  one-line pointer ("BLOCKED — see sessions/blockers.md"); promoting
-  standing constraints to state.md is also the PLANNER's.
+  records raw evidence in blockers.md; the task file's NOTES carries
+  only the PLANNER's one-line pointer ("BLOCKED — see
+  sessions/blockers.md"); promoting standing constraints to state.md
+  is also the PLANNER's.
 - Unsure which role applies, or request crosses roles -> stop and ask
   user.
 - Final reply of any session is a RELAY message for its recipient
@@ -107,16 +117,16 @@ SHARED RULES (all roles)
   discretion, AFTER all file close-out duties. The RELAY is pure
   payload: no greetings, sign-offs, apologies, meta-commentary, or
   conversational framing — only the recipient-destined content.
-  RELAY text is advisory; todo.md and state.md outrank it; relayed
+  RELAY text is advisory; task files and state.md outrank it; relayed
   content enters log.md/
   state.md only through PLANNER distillation.
 - PROJECT NOTES precedence: per-project PROJECT NOTES in this file may
   adjust pacing and cadence (e.g., session batching), but never alter
-  file ownership, the todo<->log INVARIANT, corroboration discipline,
-  or load order. Where a note and a role contract conflict on pacing,
-  the note governs.
+  file ownership, the task-file<->log INVARIANT, corroboration
+  discipline, or load order. Where a note and a role contract conflict
+  on pacing, the note governs.
 - Offline local models may substitute for LIGHT on trivial MECHANICAL
-  items; note the substitution in the item's outcome line.
+  tasks; note the substitution in the task's outcome line.
 
 PROJECT NOTES (optional, per-project additions live below this line)
 

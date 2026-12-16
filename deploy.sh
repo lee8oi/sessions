@@ -4,8 +4,12 @@
 #
 # Deploys into <project-root>/sessions/ (created if absent):
 #   init.md + planner.md + executor.md + auditor.md + designer.md +
-#   empty state.md / todo.md / log.md scaffolds (only if absent — never
-#   overwritten).
+#   empty state.md / log.md scaffolds (only if absent — never
+#   overwritten). todo.md is NOT scaffolded (retired in 0.0.24); an
+#   existing todo.md is pre-migration legacy, converted per protocol
+#   CONVERSION/migration. tasks/ is never scaffolded (created on
+#   demand by the PLANNER). The kit tool (scripts/task) is NOT
+#   installed — venues copy or invoke it from the kit checkout.
 # - Role files deploy verbatim; drifted copies are overwritten (they are
 #   generated extracts, never hand-edited — edit the master, redeploy).
 # - init.md is MERGED: Root line filled with the PROJECT ROOT (not the
@@ -30,10 +34,8 @@ mkdir -p "$TARGET"
 
 INIT=init.md
 KIT="$INIT planner.md executor.md auditor.md designer.md"
-STATE_FILES="state.md todo.md log.md"
+STATE_FILES="state.md log.md"
 SCAFFOLD_STATE='# CURRENT STATE ONLY. Rewritten, never appended.
-'
-SCAFFOLD_TODO='# WORK QUEUE. Pending first; completed marked [x].
 '
 SCAFFOLD_LOG='# APPEND-ONLY OUTCOMES LEDGER. date, task name, outcome, files touched.
 '
@@ -94,7 +96,11 @@ mv "$TMP" "$TARGET/$INIT"
 chmod 644 "$TARGET/$INIT"  # normalize deployed init perms (cosmetic: match sibling kit files)
 echo "deploy: $INIT (Root: $ROOT)"
 
-# State files: scaffold only if absent; existing files are never touched.
+# State files: scaffold state.md and log.md only if absent; existing
+# files are never touched. todo.md is NOT scaffolded (retired in
+# 0.0.24 — an existing todo.md is pre-migration legacy: convert it per
+# protocol CONVERSION/migration, then rename to todo.pre-task-files.md).
+# tasks/ is never scaffolded either (created on demand by the PLANNER).
 scaffold() {
   f=$1; body=$2
   if [ -f "$TARGET/$f" ]; then
@@ -105,8 +111,10 @@ scaffold() {
   fi
 }
 scaffold state.md "$SCAFFOLD_STATE"
-scaffold todo.md  "$SCAFFOLD_TODO"
 scaffold log.md   "$SCAFFOLD_LOG"
+if [ -f "$TARGET/todo.md" ]; then
+  echo "note: $TARGET/todo.md exists (pre-migration legacy; not scaffolded — convert per protocol, rename to todo.pre-task-files.md)"
+fi
 
 # Report only: AGENTS.md is PLANNER conversion work, lives at project root.
 [ -f "$ROOT/AGENTS.md" ] || echo "missing: $ROOT/AGENTS.md (created during PLANNER conversion)"
