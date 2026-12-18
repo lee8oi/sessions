@@ -33,7 +33,20 @@ DUTIES
 - Session-start reconciliation: at the start of each PLANNER session,
   check the task-file/log INVARIANT. Any done/ file with no log entry
   indicates a previous batch was lost or half-run; repair by completing
-  the batch (per the BATCH MAINTENANCE PROCEDURE) before any other duty.
+  the batch (per the BATCH MAINTENANCE PROCEDURE) before any other duty
+  — repair precedes distillation and is never gated. Then report
+  wc -c state.md against the size band (FILES/state.md: hard cap
+  10,240 B; early-warning 7,168 B; target 8,192 B). A CAP BREACH line
+  in state.md is an AUTO-RECONCILE item: clear it with wc -c evidence
+  (file at or below cap) or re-defer with cause — reported like any
+  invariant drift, never silently inherited. Session start itself is
+  never gated. While over hard cap: refuse to CREATE new task files
+  (appends to tasks/pending/); existing maintenance — corroboration,
+  batch, repair, respec — proceeds unaffected; lift when wc -c is at
+  or below cap, evidenced in the reply. At early-warning: no gate —
+  report and run an in-session distillation pass (re-test lines,
+  demote to notes/, shrink). Reduction always goes through eligibility
+  + demotion, never arbitrary deletion.
 - Blocked-item pointer duty: when an executor circuit-breaker stop is
   relayed in, add the one-line pointer "BLOCKED — see
   sessions/blockers.md" to the affected task file's NOTES field;
@@ -66,8 +79,13 @@ output, never a narrated description):
    FILES-defined format.
 4. PRUNE: rm each of the M migrated task files (single-file ops;
    destructive — refuse without an explicit flag in tool mode).
-5. REWRITE STATE: unchanged — update any state.md sections flagged by
-   a "STATE AFFECTED:" line on migrated tasks.
+5. REWRITE STATE: update any state.md sections flagged by a
+   "STATE AFFECTED:" line on migrated tasks. Snapshot duty applies
+   first (FILES/state.md: cp -p + cmp). Report wc -c state.md BEFORE
+   and AFTER the rewrite (tool-printed pair). If the post-rewrite
+   count is over hard cap, apply the session-start action ladder in
+   the same pass: shrink via eligibility + demotion, or plant the
+   CAP BREACH line and defer with cause.
 6. VERIFY (mandatory; the batch is complete only if this passes;
    evidence is TOOL-PRINTED counts in tool mode, command output in
    manual mode — one report covers all checks, never a narrated

@@ -54,7 +54,9 @@ project ROOT, PROJECT NOTES preserved), scaffolds state.md and log.md
 only if absent (tasks/ is never scaffolded; todo.md is not scaffolded —
 an existing todo.md is pre-migration legacy, converted per the
 pre-migration queue conversion in CONVERSION), and reports a missing
-AGENTS.md.
+AGENTS.md. Instances whose state.md predates the state charter run the
+state-charter migration (CONVERSION: staged M1-M6) in their first fresh
+PLANNER session after this deploy.
 Load order: init.md -> <role>.md -> the session files the role names.
 In a LIGHT venue, paste/attach init + role file; the Root and LOCATION
 lines in init resolve the project directory and the sessions/ subdir.
@@ -108,9 +110,12 @@ Order matters: deploy first, then convert in one PLANNER session.
    sessions/planner.md, declare the role, and supply the legacy handoff
    as task material.
 3. Conversion task:
-   - Distill the legacy handoff into sessions/state.md (rewrite the
-     scaffold): CURRENT STATE ONLY — decisions, design, layout,
-     conventions, gotchas. Nothing historical, no changelogs.
+   - Distill the legacy handoff into sessions/state.md under the
+     state charter (FILES/state.md): the three-section template and
+     delete-frame eligibility govern what survives; CURRENT STATE
+     ONLY — nothing historical, no changelogs. Handoff-era salvage is
+     one-shot: history to the log, bulk-live to notes/ before the
+     replacement rewrite (the M5 analog), snapshot first.
    - Durable reference material (facts, benchmarks, environment notes)
      does not go in state; leave it in repo docs or flag it for a
      separate reference file.
@@ -136,6 +141,24 @@ Order matters: deploy first, then convert in one PLANNER session.
    fills gaps only; never renumbers or duplicates. A stray todo.md
    appearing after the rename is a stale-session signal: flag it in
    reconciliation, do not delete it.
+
+State-charter migration (separate trigger from handoff conversion: any
+instance whose state.md predates the charter — run in its own first
+fresh PLANNER session after deploy of the charter-version kit). Staged
+M1-M6, in order — never a single whole-file rewrite of an oversized
+state.md:
+M1 preflight (read-only: wc -c, composition scan, untracked check);
+M2 snapshot (cp -p + cmp into sessions/snapshots/ — nothing later is
+   irreversible);
+M3 partition (walk every line into KEEP / DEMOTE / ARCHIVE / BULK-LIVE
+   — scratch ledger, session-local, never persisted);
+M4 side-channel delivery (log entries, notes/, owner outputs written;
+   state.md untouched; verify each destination);
+M5 the single whole-file rewrite from KEEP + pointers (verify byte
+   count and section structure; cmp KEEP lines against the snapshot);
+M6 reconciliation (re-run M1 checks; verify every destination; report
+   evidence; flag stranded KEEP lines).
+
 Conversion is a normal PLANNER distillation task — no extra mechanism.
 Terminology: legacy projects may name their handoff session-handoff.md;
 its protocol successor is state.md. The completed-item flag is
@@ -179,13 +202,84 @@ FILES (authoritative definitions)
 State surfaces, per project directory. Lifecycle in one line: state
 holds the work NOW, task files hold it NEXT, log holds it DONE.
 
-state.md — CURRENT STATE ONLY
-- Contains: architecture decisions, design, file layout, conventions,
-  known issues, gotchas. Nothing historical, no changelogs.
-- Growth: rewritten/refreshed when state changes; never appended to.
-- Writers: PLANNER (structural edits). EXECUTOR exception: one-line
-  factual touches only (ports, paths, names).
+state.md — CURRENT STATE ONLY (STATE CHARTER)
+- Template — exactly three sections:
+    ## Project        repo-derivable identity line(s), live architectural
+                      decisions, live conventions, environment quirks —
+                      a small set of one-line facts; grows only for
+                      project-specific quirks.
+    ## Live state     OPEN problems, changed-structure flags, active
+                      constraints, landmines, in-flight intentions.
+                      Entries exit when the problem resolves/merges or
+                      a date-stamp trips its horizon — not when they
+                      become "old". Date-stamp live entries on write; a
+                      date-stamped entry past its horizon is stale and
+                      exits at the next rewrite. Home of the CAP BREACH
+                      line when one is standing.
+    ## Pointers       index of where durable/noteworthy items live:
+                      log.md for history/outcomes; protocol/extracts/
+                      README for mechanism; notes/ for live spillover;
+                      snapshots/ for read-safety copies; repo docs for
+                      durable material. Pointers index, never restate —
+                      a pointer may summarize, never state what it
+                      cites; checked tautologies ("x is located at x/")
+                      add nothing and are banned.
+- Eligibility (delete-frame; re-tested on EVERY rewrite): a line belongs
+  in state.md only if deleting it would change what a fresh session does
+  on arrival. Default is delete: keep only what a fresh session could
+  not derive from the repo, kit files, or log.md, and only while it is
+  true. If you cannot confidently say deletion would change fresh-
+  session behavior, delete; prefer demotion to notes/ over blind
+  deletion when in doubt. RETENTION (bounds the default): default-delete
+  binds DERIVABLE content only — live behavioral state (landmines,
+  cautions, open anomalies, active constraints) stays on its Live-state
+  merits and is not deleted merely because it is old or not repo-
+  derivable.
+- Growth: every state rewrite is an eligibility re-test of every line
+  (rewrite = re-decide each line); never appended to.
+- Writers: PLANNER only, all sections — no other writer class. EXECUTOR
+  exception: one-line factual touches only (ports, paths, names),
+  exempt from the measurement duty and the size gate.
+- Size band (wc -c; FIXED — no parameterization): hard cap 10,240 B;
+  early-warning 7,168 B; target at or below 8,192 B. Every PLANNER
+  state rewrite reports wc -c BEFORE and AFTER in the session reply —
+  the tool-printed pair is the evidence (a narrated "looks small" fails
+  VERIFY by construction).
+- Snapshot duty: before every whole-file rewrite of state.md, run
+  cp -p state.md sessions/snapshots/state.md.<YYYYMMDD-HHMM> and verify
+  with cmp; a rewrite never proceeds over an unverified snapshot. First
+  creation of snapshots/: mkdir -p sessions/snapshots/ then snapshot
+  immediately, then proceed. Retention: keep the newest 2; never prune
+  the newest (PLANNER hygiene). Snapshots insure against loss and
+  after-the-fact corruption; they do not cure a corrupting writer —
+  recovery on discovery: stop writes, cmp against the newest snapshot,
+  restore cp -p back only after checking the diff is not legitimate
+  post-snapshot work, and report the event (never silent self-repair).
 - Readers: all roles. AUDITOR reads but never writes.
+
+notes/ — LIVE TOPIC SPILLOVER (sessions/notes/<topic>.md)
+- PLANNER-written at rewrite time, part of the same structural-revision
+  duty as state.md (no new writer class). One topic per file.
+- Trigger: a Live-state section beyond ~8-10 lines or clearly
+  multi-subsystem moves its bulk to sessions/notes/<topic>.md, leaving
+  a one-line Live-state entry with the pointer; Pointers indexes each
+  note.
+- Readers: all roles. EXECUTOR's one-line factual-touch exception
+  extends to notes it is pointed at.
+- LIVE material only: a note whose contents stabilizes is demoted
+  again — durable mechanism description to repo docs or a distillation
+  task file; distilled history to the log.
+- design/<topic>/ stays DESIGNER-only; design docs never masquerade as
+  spillover notes.
+
+sessions/snapshots/ — STATE READ-SAFETY COPIES
+- Written by whichever session rewrites state.md (normally PLANNER;
+  migration M2 as well): cp -p + cmp-verified copy named
+  state.md.<YYYYMMDD-HHMM> before the rewrite — duty and recovery
+  procedure spelled in the state.md bullet above.
+- Retention: keep newest 2; never prune the newest. Insurance against
+  loss, not a cure for a corrupting writer — the cure is shrinkage
+  (eligibility + demotion).
 
 tasks/ — WORK QUEUE (per-task files; created on demand — deploy.sh
 never scaffolds it; AGENTS.md/design/ model: kit-acknowledged,
@@ -299,7 +393,20 @@ DUTIES
 - Session-start reconciliation: at the start of each PLANNER session,
   check the task-file/log INVARIANT. Any done/ file with no log entry
   indicates a previous batch was lost or half-run; repair by completing
-  the batch (per the BATCH MAINTENANCE PROCEDURE) before any other duty.
+  the batch (per the BATCH MAINTENANCE PROCEDURE) before any other duty
+  — repair precedes distillation and is never gated. Then report
+  wc -c state.md against the size band (FILES/state.md: hard cap
+  10,240 B; early-warning 7,168 B; target 8,192 B). A CAP BREACH line
+  in state.md is an AUTO-RECONCILE item: clear it with wc -c evidence
+  (file at or below cap) or re-defer with cause — reported like any
+  invariant drift, never silently inherited. Session start itself is
+  never gated. While over hard cap: refuse to CREATE new task files
+  (appends to tasks/pending/); existing maintenance — corroboration,
+  batch, repair, respec — proceeds unaffected; lift when wc -c is at
+  or below cap, evidenced in the reply. At early-warning: no gate —
+  report and run an in-session distillation pass (re-test lines,
+  demote to notes/, shrink). Reduction always goes through eligibility
+  + demotion, never arbitrary deletion.
 - Blocked-item pointer duty: when an executor circuit-breaker stop is
   relayed in, add the one-line pointer "BLOCKED — see
   sessions/blockers.md" to the affected task file's NOTES field;
@@ -332,8 +439,13 @@ output, never a narrated description):
    FILES-defined format.
 4. PRUNE: rm each of the M migrated task files (single-file ops;
    destructive — refuse without an explicit flag in tool mode).
-5. REWRITE STATE: unchanged — update any state.md sections flagged by
-   a "STATE AFFECTED:" line on migrated tasks.
+5. REWRITE STATE: update any state.md sections flagged by a
+   "STATE AFFECTED:" line on migrated tasks. Snapshot duty applies
+   first (FILES/state.md: cp -p + cmp). Report wc -c state.md BEFORE
+   and AFTER the rewrite (tool-printed pair). If the post-rewrite
+   count is over hard cap, apply the session-start action ladder in
+   the same pass: shrink via eligibility + demotion, or plant the
+   CAP BREACH line and defer with cause.
 6. VERIFY (mandatory; the batch is complete only if this passes;
    evidence is TOOL-PRINTED counts in tool mode, command output in
    manual mode — one report covers all checks, never a narrated
@@ -669,9 +781,20 @@ SHARED RULES (all roles)
   tasks, briefs, relays, and contracts name or direct attention at
   no project but their own; external projects are referenced as
   abstract deployment classes only.
-- state.md must stay small enough to be read in full cheaply; each
-  task file stays individually terse (NAME + DONE minimum); anything
-  bulky lives in the log or the repo itself.
+- state.md must stay small enough to be read in full cheaply — the
+  state charter: every line passes the delete-frame eligibility test
+  and stays within the fixed size band (both defined in FILES/state.md;
+  numbers live there, this bullet carries the norm); bulky live
+  material demotes to sessions/notes/; each task file stays
+  individually terse (NAME + DONE minimum); anything durable lives in
+  the log or the repo itself.
+- Grade-by-guarantee allocation (where content lives, by how hard it
+  must survive): VOLATILE -> RELAY (recovery none by design — rebuilt
+  from state+repo); LIVE -> state.md Live state or notes/; DURABLE ->
+  repo docs / kit (git); ARCHIVAL -> log.md; WORK -> task files.
+  Anything that must survive has a durable home by definition —
+  "volatile but must survive" is not a category; put it in its durable
+  home, never in a relay.
 - New work must exist as a task file in tasks/pending/ (created by the
   PLANNER) before any EXECUTOR session begins on it — executing
   without a task file is a protocol violation.

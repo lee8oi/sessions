@@ -39,11 +39,40 @@ path means Root/sessions/<that name>. AGENTS.md alone sits at Root.
 SESSION SYSTEM FILES
 Lifecycle: state = NOW, task files = NEXT, log = DONE.
 
-  state.md — CURRENT PROJECT STATE ONLY
-    Architecture decisions, design, layout, conventions, known issues.
-    Rewritten when state changes; never appended. Nothing historical.
-    Writers: PLANNER (structural). EXECUTOR: one-line factual touches
-    only (ports, paths, names). Readers: all roles; AUDITOR never writes.
+  state.md — CURRENT PROJECT STATE ONLY (state charter)
+    Three sections: ## Project (identity, live decisions/conventions,
+    environment quirks — one-line facts); ## Live state (open problems,
+    landmines, in-flight — date-stamped on write, exits on resolve or
+    stale horizon; CAP BREACH line lives here); ## Pointers (index of
+    where durable items live — never restate; tautologies banned).
+    Eligibility (delete-frame, re-tested every rewrite): keep only what
+    deleting would change for a fresh session AND what is not derivable
+    from repo/kit/log; default-delete binds derivable content only —
+    live behavioral state stays on Live-state merits. Rewrite = re-test
+    every line; never appended.
+    Writers: PLANNER only, all sections (no new writer class); EXECUTOR
+    one-line factual touches (ports, paths, names) — exempt from the
+    measurement duty and the size gate. Readers: all roles; AUDITOR
+    never writes.
+    Size band (wc -c, FIXED): hard cap 10,240 B, early-warning 7,168 B,
+    target 8,192 B — every PLANNER state rewrite reports the
+    before/after pair in the session reply.
+    Snapshot duty: cp -p + cmp into sessions/snapshots/ before every
+    whole-file rewrite; first creation: mkdir then snapshot then
+    proceed; keep newest 2, never prune the newest. Insurance against
+    loss — cure is shrinkage, not snapshots.
+
+  notes/ — LIVE TOPIC SPILLOVER (sessions/notes/<topic>.md)
+    PLANNER-written, one topic per file; bulk Live-state spillover
+    leaves a one-line pointer and a Pointers index. Readers: all
+    roles; EXECUTOR factual-touch extends to pointed-at notes.
+    Stabilized content demoted again (repo docs / log). design/ stays
+    DESIGNER-only.
+
+  sessions/snapshots/ — STATE READ-SAFETY COPIES
+    cp -p + cmp-verified copies before every whole-file state.md
+    rewrite; keep newest 2; recovery and caveat live in the state.md
+    bullet above.
 
   tasks/ — WORK QUEUE (per-task files; created on demand — deploy.sh
     never scaffolds it)
@@ -114,8 +143,20 @@ SHARED RULES (all roles)
   forward authorization. Kit tasks, briefs, relays, and contracts
   name or direct attention at no project but their own; external
   projects are referenced as abstract deployment classes only.
-- state.md and each task file stay small enough to read in full
-  cheaply; bulky material lives in the log or the repo itself.
+- state.md must stay small enough to be read in full cheaply — the
+  state charter: every line passes the delete-frame eligibility test
+  and stays within the fixed size band (both defined in FILES/state.md;
+  numbers live there, this bullet carries the norm); bulky live
+  material demotes to sessions/notes/; each task file stays
+  individually terse (NAME + DONE minimum); anything durable lives in
+  the log or the repo itself.
+- Grade-by-guarantee allocation (where content lives, by how hard it
+  must survive): VOLATILE -> RELAY (recovery none by design — rebuilt
+  from state+repo); LIVE -> state.md Live state or notes/; DURABLE ->
+  repo docs / kit (git); ARCHIVAL -> log.md; WORK -> task files.
+  Anything that must survive has a durable home by definition —
+  "volatile but must survive" is not a category; put it in its durable
+  home, never in a relay.
 - New work must be a task file in tasks/pending/ (written by PLANNER)
   before any EXECUTOR session starts on it — no task file, no start.
 - Blocked mid-task: the executor stops under its circuit breaker and
