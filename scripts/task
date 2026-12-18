@@ -7,6 +7,9 @@
 # assembles log lines from fields already in the files, and prints
 # counts. Judgment (corroboration, flagging, respec) stays with the
 # PLANNER; plain text is the protocol, this tool is an implementation.
+# list and batch also print one ambient state.md size line (wc -c
+# number, or an absence line) — measure-only: a number, never a
+# judgment; band/threshold logic lives in the protocol, not here.
 #
 # Usage: task [--root <project-root>] <command> [args]
 #   (TASK_ROOT env overrides the default project root = cwd)
@@ -152,6 +155,17 @@ field() { # $1=file $2=field -> value of first "FIELD: ..." line
   grep "^$2:" "$1" | head -1 | sed "s/^$2:[[:space:]]*//"
 }
 
+# ambient state.md size for list/batch evidence: one line, stdout,
+# raw wc -c number or "absent". MEASURE-ONLY — no band constants,
+# no comparison, no annotation; policy lives in the protocol.
+state_size_line() {
+  if [ -f "$SESSIONS/state.md" ]; then
+    echo "state.md: $(wc -c < "$SESSIONS/state.md" | tr -d '[:space:]')"
+  else
+    echo "state.md: absent"
+  fi
+}
+
 atomic_write() { # $1=dest $2=src-temp
   dest=$1; src=$2
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -191,6 +205,7 @@ cmd_list() {
     m=$((m + 1))
   done
   echo "counts: pending=$n done=$m"
+  state_size_line
 }
 
 cmd_show() {
@@ -270,6 +285,8 @@ cmd_done() {
 cmd_batch() {
   require_tasks
   [ -n "$MIGRATE" ] || { echo "error: batch needs --migrate NNN,NNN (operator's corroboration ruling)" >&2; exit 1; }
+
+  state_size_line
 
   # step 1: inventory
   N=0

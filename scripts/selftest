@@ -114,6 +114,26 @@ printf '# APPEND-ONLY OUTCOMES LEDGER\n' > "$ROOT/sessions/log.md"
   && bad "expect-flagged: mismatch must fail" \
   || ok "expect-flagged: mismatch fails"
 
+# --- state.md size reporting (measure-only: assert the number, never a band)
+# present: list and batch both print the raw wc -c count, one exact line
+printf 'state fixture body\n' > "$ROOT/sessions/state.md"
+exp=$(wc -c < "$ROOT/sessions/state.md" | tr -d '[:space:]')
+lout=$("$TASK" --root "$ROOT" list 2>/dev/null) \
+  && printf '%s\n' "$lout" | grep -q "^state.md: $exp\$" \
+  && bout=$("$TASK" --root "$ROOT" batch --migrate 002 --dry-run 2>/dev/null) \
+  && printf '%s\n' "$bout" | grep -q "^state.md: $exp\$" \
+  && ok "state size present: list+batch print exact wc -c count ($exp)" \
+  || bad "state size present: list+batch print exact wc -c count"
+
+# absent: identical one-line absence message in both contexts
+rm -f "$ROOT/sessions/state.md"
+lout=$("$TASK" --root "$ROOT" list 2>/dev/null) \
+  && printf '%s\n' "$lout" | grep -q '^state.md: absent$' \
+  && bout=$("$TASK" --root "$ROOT" batch --migrate 002 --dry-run 2>/dev/null) \
+  && printf '%s\n' "$bout" | grep -q '^state.md: absent$' \
+  && ok "state size absent: list+batch print identical absence line" \
+  || bad "state size absent: list+batch print identical absence line"
+
 # --- summary ----------------------------------------------------------------
 echo "selftest: $PASS passed, $FAIL failed (fixture: $FX, removed on exit)"
 [ "$FAIL" -eq 0 ] || exit 1
